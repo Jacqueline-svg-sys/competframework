@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 99px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* ── Pagination ─────────────────────────────────────────── */
+.custom-pagination nav > div:first-child {
+    display: none;
+}
+
+.custom-pagination [aria-label="Pagination Navigation"] {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.custom-pagination svg {
+    width: 12px;
+    height: 12px;
+}
+
+.custom-pagination span span,
+.custom-pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    transition: all 0.15s;
+    text-decoration: none;
+}
+
+.custom-pagination a:hover {
+    border-color: rgba(139, 0, 0, 0.3);
+    color: #8B0000;
+    background: #fff5f5;
+}
+
+/* Active page */
+.custom-pagination [aria-current="page"] span {
+    background: #8B0000;
+    border-color: #8B0000;
+    color: white;
+}
+
+/* Disabled prev/next (ellipsis spans) */
+.custom-pagination span span[aria-disabled="true"],
+.custom-pagination span:not([aria-current]) > span {
+    background: #f9fafb;
+    color: #d1d5db;
+    cursor: default;
+    pointer-events: none;
+}
