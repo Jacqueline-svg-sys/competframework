@@ -17,33 +17,31 @@ class RoleMiddleware
 
         $user = Auth::user();
 
-        // Admins pass everything
-        if ($user->role === 'admin') {
+        // Admins only pass admin routes, not manager/employee routes
+        if ($user->role === 'admin' && $role === 'admin') {
             return $next($request);
         }
 
-        // Manager accessing employee routes — only allow if switched to employee mode
         if ($role === 'employee') {
-            // A user whose actual role is 'employee' always passes
+            // Pure employee always passes
             if ($user->role === 'employee') {
                 return $next($request);
             }
 
-            // A manager who has explicitly switched to employee view passes
+            // Manager who switched to employee view passes
             if ($user->is_manager && session('view_mode') === 'employee') {
                 return $next($request);
             }
 
-            // Otherwise send them to their manager dashboard
+            // Manager who hasn't switched goes to manager dashboard
             if ($user->is_manager) {
                 return redirect()->route('manager.dashboard');
             }
         }
 
-        // Manager accessing manager routes
         if ($role === 'manager') {
             if ($user->is_manager) {
-                // If they've switched to employee mode, redirect back to employee dashboard
+                // If switched to employee mode, redirect to employee dashboard
                 if (session('view_mode') === 'employee') {
                     return redirect()->route('employee.dashboard');
                 }
@@ -51,17 +49,17 @@ class RoleMiddleware
             }
         }
 
-        // Normal exact role check
+        // Exact role match
         if ($user->role === $role) {
             return $next($request);
         }
 
-        // Redirect to their own dashboard
+        // Redirect to appropriate dashboard
         return match($user->role) {
             'admin'    => redirect()->route('admin.dashboard'),
             'manager'  => redirect()->route('manager.dashboard'),
             'employee' => redirect()->route('employee.dashboard'),
-            default    => redirect()->route('dashboard'),
+            default    => redirect()->route('login'),
         };
     }
 }

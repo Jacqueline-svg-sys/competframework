@@ -5,10 +5,35 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 
 class Employee extends Model
 {
     use HasFactory;
+
+    /**
+     * Atomic user categories — these are the actual values stored in the DB.
+     * Virtual/composite options (All Users, All Udemy Users, etc.) are
+     * handled in the controller, not stored here.
+     */
+    const USER_CATEGORIES = [
+        'L&D Group 1' => 'L&D Group 1',
+        'L&D Group 2' => 'L&D Group 2',
+        'GIP Group 1' => 'GIP Group 1',
+        'GIP Group 2' => 'GIP Group 2',
+    ];
+
+    /**
+     * Categories considered "active" Udemy users.
+     * Used by isUdemyActive() and bulk-add filtering.
+     */
+    const USER_CATEGORY_ACTIVE = [
+        'L&D Group 1',
+        'L&D Group 2',
+        'GIP Group 1',
+        'GIP Group 2',
+    ];
 
     protected $fillable = [
         'first_name',
@@ -19,14 +44,17 @@ class Employee extends Model
         'date_of_birth',
         'hire_date',
         'employment_status',
+        'employment_type',
         'job_title',
         'job_grade',
         'notes',
+        'development_plan_notes',
         'subsidiary_id',
         'company_id',
         'department_id',
         'user_id',
-        'manager_id', // ✅ ADDED
+        'manager_id',
+        'user_category',
     ];
 
     protected $casts = [
@@ -34,9 +62,9 @@ class Employee extends Model
         'hire_date'     => 'date',
     ];
 
-    // ========================================
+    // =========================================================================
     // Relationships
-    // ========================================
+    // =========================================================================
 
     public function department(): BelongsTo
     {
@@ -45,12 +73,12 @@ class Employee extends Model
 
     public function company(): BelongsTo
     {
-        return $this->belongsTo(Company::class, 'company_id');
+        return $this->belongsTo(Company::class);
     }
 
     public function subsidiary(): BelongsTo
     {
-        return $this->belongsTo(Subsidiary::class, 'subsidiary_id');
+        return $this->belongsTo(Subsidiary::class);
     }
 
     public function user(): BelongsTo
@@ -58,15 +86,39 @@ class Employee extends Model
         return $this->belongsTo(User::class);
     }
 
-    // ✅ ADDED: Manager relationship
     public function manager(): BelongsTo
     {
         return $this->belongsTo(User::class, 'manager_id');
     }
 
-    // ========================================
+    public function improvementPlans(): HasMany
+    {
+        return $this->hasMany(PerformanceImprovementPlan::class)->latest();
+    }
+
+    public function successorIdentification(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(SuccessorIdentification::class);
+    }
+
+    public function competencyAssessments(): HasMany
+    {
+        return $this->hasMany(CompetencyAssessment::class);
+    }
+
+    public function successors(): HasMany
+    {
+        return $this->hasMany(Successor::class);
+    }
+
+    public function performancePlans(): HasMany
+    {
+        return $this->hasMany(PerformancePlan::class);
+    }
+
+    // =========================================================================
     // Accessors & Helpers
-    // ========================================
+    // =========================================================================
 
     public function getFullNameAttribute(): string
     {
@@ -78,9 +130,27 @@ class Employee extends Model
         return $this->job_grade ? 'Grade: ' . $this->job_grade : 'Not Assigned';
     }
 
+    public function getUserCategoryLabel(): string
+    {
+        return self::USER_CATEGORIES[$this->user_category] ?? $this->user_category ?? 'N/A';
+    }
+
+    public function isUdemyActive(): bool
+    {
+        return in_array($this->user_category, self::USER_CATEGORY_ACTIVE);
+    }
+
     public function isActive(): bool
     {
         return $this->employment_status === 'active';
+    }
+
+    /**
+     * Full years between hire date and today. Null if no hire date is set.
+     */
+    public function getYearsOfServiceAttribute(): ?int
+    {
+        return $this->hire_date ? (int) $this->hire_date->diffInYears(now()) : null;
     }
 
     public function hasJobGrade(): bool
@@ -88,18 +158,18 @@ class Employee extends Model
         return !is_null($this->job_grade);
     }
 
-    /**
-     * Get organizational path: Subsidiary → Company → Department → Employee
-     */
     public function fullPath(): string
     {
-        $parts = [
+        return implode(' → ', array_filter([
             $this->subsidiary?->name,
             $this->company?->name,
             $this->department?->name,
             $this->full_name,
-        ];
-
-        return implode(' → ', array_filter($parts));
+        ]));
     }
+
+    public function managedEmployees(): HasMany
+{
+    return $this->hasMany(Employee::class, 'manager_id');
+}
 }

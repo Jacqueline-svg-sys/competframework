@@ -146,7 +146,7 @@
                         <h4 class="text-lg font-bold text-gray-900">Job Details & Milestones</h4>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div>
                             <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Job Title</label>
                             <input type="text" name="job_title" value="{{ old('job_title') }}"
@@ -157,6 +157,9 @@
                             <input type="text" name="job_grade" value="{{ old('job_grade') }}"
                                    class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-800 focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all outline-none">
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
                             <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Status *</label>
                             <select name="employment_status" required
@@ -165,6 +168,40 @@
                                 <option value="inactive"   {{ old('employment_status') == 'inactive'   ? 'selected' : '' }}>Inactive</option>
                                 <option value="on_leave"   {{ old('employment_status') == 'on_leave'   ? 'selected' : '' }}>On Leave</option>
                                 <option value="terminated" {{ old('employment_status') == 'terminated' ? 'selected' : '' }}>Terminated</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Employment Type</label>
+                            <select name="employment_type"
+                                    class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-800 focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all outline-none appearance-none">
+                                <option value="">— Select Type —</option>
+                                <option value="Permanent" {{ old('employment_type') == 'Permanent' ? 'selected' : '' }}>Permanent</option>
+                                <option value="Contract"  {{ old('employment_type') == 'Contract'  ? 'selected' : '' }}>Contract</option>
+                                <option value="Temporary" {{ old('employment_type') == 'Temporary' ? 'selected' : '' }}>Temporary</option>
+                                <option value="Intern"    {{ old('employment_type') == 'Intern'    ? 'selected' : '' }}>Intern</option>
+                                <option value="Probation" {{ old('employment_type') == 'Probation' ? 'selected' : '' }}>Probation</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">User Category</label>
+                            <select name="user_category"
+                                    class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-800 focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all outline-none appearance-none">
+                                <option value="">— None —</option>
+                                <optgroup label="L&D Groups">
+                                    <option value="L&D Group 1" {{ old('user_category') == 'L&D Group 1' ? 'selected' : '' }}>L&D Group 1</option>
+                                    <option value="L&D Group 2" {{ old('user_category') == 'L&D Group 2' ? 'selected' : '' }}>L&D Group 2</option>
+                                </optgroup>
+                                <optgroup label="GIP Groups">
+                                    <option value="GIP Group 1" {{ old('user_category') == 'GIP Group 1' ? 'selected' : '' }}>GIP Group 1</option>
+                                    <option value="GIP Group 2" {{ old('user_category') == 'GIP Group 2' ? 'selected' : '' }}>GIP Group 2</option>
+                                </optgroup>
+                                <optgroup label="All Users">
+                                    <option value="All Users"                    {{ old('user_category') == 'All Users'                    ? 'selected' : '' }}>All Users</option>
+                                    <option value="All Users - Without GIPs"     {{ old('user_category') == 'All Users - Without GIPs'     ? 'selected' : '' }}>All Users - Without GIPs</option>
+                                    <option value="All Udemy Users"              {{ old('user_category') == 'All Udemy Users'              ? 'selected' : '' }}>All Udemy Users</option>
+                                    <option value="All Udemy Users - Without GIPs" {{ old('user_category') == 'All Udemy Users - Without GIPs' ? 'selected' : '' }}>All Udemy Users - Without GIPs</option>
+                                    <option value="All Non-Udemy Users"          {{ old('user_category') == 'All Non-Udemy Users'          ? 'selected' : '' }}>All Non-Udemy Users</option>
+                                </optgroup>
                             </select>
                         </div>
                     </div>
@@ -194,10 +231,8 @@
                         <h4 class="text-lg font-bold text-gray-900">Access & Reporting</h4>
                     </div>
 
-                    {{-- Assigned Manager --}}
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Assigned Manager</label>
-                        {{-- ✅ FIXED: $managers now includes all non-admin users (managers who have role='employee' are now included) --}}
                         <select name="manager_id"
                                 class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-800 focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all outline-none appearance-none">
                             <option value="">— No Manager Assigned —</option>
@@ -209,23 +244,19 @@
                         </select>
                     </div>
 
-                    {{-- Administrative Notes --}}
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Administrative Notes</label>
                         <textarea name="notes" rows="4"
                                   class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-800 focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all outline-none resize-none">{{ old('notes') }}</textarea>
                     </div>
 
-                    {{-- Linked System User --}}
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Linked System User</label>
-                        {{-- ✅ FIXED: $users now includes all non-admin users --}}
                         <select name="user_id"
                                 class="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-sm text-gray-800 focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all outline-none appearance-none">
                             <option value="">— No User Linked —</option>
                             @foreach($users as $user)
-                                <option value="{{ $user->id }}"
-                                    {{ old('user_id', $preselectedUser?->id) == $user->id ? 'selected' : '' }}>
+                                <option value="{{ $user->id }}" {{ old('user_id', $preselectedUser?->id) == $user->id ? 'selected' : '' }}>
                                     {{ $user->name }} ({{ $user->email }})
                                 </option>
                             @endforeach
@@ -245,7 +276,6 @@
                         Complete Onboarding
                     </button>
                 </div>
-
             </form>
         </div>
     </main>
@@ -290,6 +320,5 @@
             });
         });
     </script>
-
 </body>
 </html>

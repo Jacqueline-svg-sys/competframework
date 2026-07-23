@@ -11,88 +11,90 @@ class Subsidiary extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<string>
-     */
     protected $fillable = [
         'name',
         'code',
         'description',
         'parent_id',
         'is_main',
+        'is_group_wide', // ← added
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
-        'is_main' => 'boolean',
+        'is_main'       => 'boolean',
+        'is_group_wide' => 'boolean', // ← added
     ];
 
     // ========================================
     // Relationships
     // ========================================
 
-    /**
-     * Parent subsidiary (for hierarchy)
-     * The main head office will return null here.
-     */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Subsidiary::class, 'parent_id');
     }
 
-    /**
-     * Child subsidiaries (direct children only)
-     */
     public function children(): HasMany
     {
         return $this->hasMany(Subsidiary::class, 'parent_id');
     }
 
-    /**
-     * All descendant subsidiaries (recursive – useful later)
-     * We'll implement this when needed, or use a package like baum/baum or kalnoy/nestedset
-     */
-    // public function descendants() { ... }
-
-    /**
-     * Companies that belong to this subsidiary
-     * (We'll define this relationship once we create the Company model)
-     */
     public function companies(): HasMany
     {
-        return $this->hasMany(Company::class); // assuming Company model will exist later
+        return $this->hasMany(Company::class);
+    }
+
+    /**
+     * All subsidiaries that belong under this group-wide entity.
+     * Only meaningful when called on the group-wide record itself.
+     */
+    public function subsidiaries(): HasMany
+    {
+        return $this->hasMany(Subsidiary::class, 'parent_id');
     }
 
     // ========================================
-    // Helper Scopes & Methods
+    // Scopes
     // ========================================
 
-    /**
-     * Scope to get the main head office
-     */
     public function scopeMain($query)
     {
         return $query->where('is_main', true);
     }
 
     /**
-     * Check if this is the main head office
+     * Fetch the single group-wide (parent) entity.
      */
+    public function scopeGroupWide($query)
+    {
+        return $query->where('is_group_wide', true);
+    }
+
+    // ========================================
+    // Helper methods
+    // ========================================
+
     public function isMain(): bool
     {
         return $this->is_main === true;
     }
 
     /**
-     * Get the root (main head office) for this subsidiary
-     * Traverses up the parent chain until it finds the root
+     * True when this record is the group-wide parent entity.
      */
+    public function isGroupWide(): bool
+    {
+        return $this->is_group_wide === true;
+    }
+
+    /**
+     * Retrieve the group-wide entity from anywhere in the hierarchy.
+     */
+    public static function groupWide(): ?static
+    {
+        return static::where('is_group_wide', true)->first();
+    }
+
     public function root(): ?Subsidiary
     {
         $node = $this;

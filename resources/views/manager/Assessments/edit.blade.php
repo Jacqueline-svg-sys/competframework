@@ -68,6 +68,7 @@
                                                 Recommended Activity
                                                 <span class="ml-1 text-[#8B0000]/60 normal-case font-normal tracking-normal">— ⚡ AI assisted</span>
                                             </th>
+                                            <th class="px-6 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center w-48">Target Date</th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-100">
@@ -77,6 +78,8 @@
                                                 $selfScore = $selfAssessments[$competency->id]->assessment_score ?? null;
                                                 $current   = $existing[$competency->id]->assessment_score ?? null;
                                                 $activity  = $existing[$competency->id]->recommended_activity ?? '';
+                                                $targetYear  = old("target_year.$competency->id", $existing[$competency->id]->target_year ?? null);
+                                                $targetMonth = old("target_month.$competency->id", $existing[$competency->id]->target_month ?? null);
 
                                                 $profilingDescriptions = [
                                                     '0' => ['description' => 'Employee has no proficiency in this sub-competency. Has not yet demonstrated any knowledge, understanding, or ability in this area and requires foundational development before meaningful application is possible.'],
@@ -176,6 +179,24 @@
                                                     </div>
                                                 </td>
 
+                                                {{-- Target Date --}}
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center gap-1.5 justify-center">
+                                                        <select name="target_month[{{ $competency->id }}]"
+                                                                class="w-28 px-2 py-2 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all appearance-none">
+                                                            <option value="">Month</option>
+                                                            @foreach(\App\Models\CompetencyAssessment::MONTHS as $num => $name)
+                                                                <option value="{{ $num }}" {{ (int) $targetMonth === $num ? 'selected' : '' }}>{{ $name }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                        <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                                                               name="target_year[{{ $competency->id }}]"
+                                                               value="{{ $targetYear }}"
+                                                               placeholder="e.g. 2026"
+                                                               class="w-20 px-2 py-2 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 text-center focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all"/>
+                                                    </div>
+                                                </td>
+
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -194,7 +215,7 @@
                         </svg>
                         Save Assessment
                     </button>
-                    <a href="{{ route('manager.reports.show', $employee) }}"
+                   <a href="{{ route('manager.assessments.report', $employee) }}"
                        class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold px-5 py-2.5 rounded-xl border border-gray-200 transition-all">
                         View Gap Report
                     </a>

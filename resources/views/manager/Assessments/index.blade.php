@@ -33,6 +33,15 @@
                 </div>
             @endif
 
+            @if(session('error'))
+                <div class="glass-panel border-l-4 border-amber-500 px-6 py-4 rounded-2xl flex items-center gap-3">
+                    <div class="w-8 h-8 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l6.28 11.18c.75 1.334-.213 2.98-1.742 2.98H3.72c-1.53 0-2.493-1.646-1.743-2.98l6.28-11.18zM11 14a1 1 0 10-2 0 1 1 0 002 0zm-1-7a1 1 0 00-1 1v3a1 1 0 002 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    </div>
+                    <p class="text-sm font-medium text-amber-800">{{ session('error') }}</p>
+                </div>
+            @endif
+
             {{-- Employee Selector Card --}}
             <div class="glass-panel rounded-2xl p-6 border border-white/50 shadow-xl"
                  x-data="{
@@ -47,7 +56,8 @@
                          'hasSelf'         => $e->hasSelfAssessment,
                          'hasManager'      => $e->managerHasAssessed,
                          'assess_url'      => route('manager.assessments.edit', $e),
-                         'report_url'      => route('manager.reports.show', $e),
+                       'report_url' => route('manager.assessments.report', $e),
+                         'journey_url'     => route('manager.assessments.journey', $e),
                      ])) }},
                      get info() { return this.employees.find(e => e.id == this.selected) }
                  }">
@@ -109,7 +119,7 @@
                             </template>
                         </div>
 
-                        <div class="flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
                             {{-- Only show Assess button if employee has self-assessed --}}
                             <template x-if="info.hasSelf">
                                 <a :href="info.assess_url"
@@ -129,6 +139,13 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 Gap Report
                             </a>
+                            <template x-if="info.hasManager">
+                                <a :href="info.journey_url"
+                                   class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold px-5 py-2.5 rounded-xl border border-gray-200 transition-all">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                                    Journey
+                                </a>
+                            </template>
                         </div>
                     </div>
                 </template>
@@ -185,7 +202,7 @@
                                         </div>
                                     </td>
                                     <td class="px-8 py-5 text-right">
-                                        <div class="flex items-center justify-end gap-2">
+                                        <div class="flex items-center justify-end gap-2 flex-wrap">
                                             @if($employee->hasSelfAssessment)
                                                 <a href="{{ route('manager.assessments.edit', $employee) }}"
                                                    class="inline-flex items-center gap-1.5 bg-[#8B0000] hover:bg-[#5C0000] text-white text-xs font-semibold px-3 py-2 rounded-xl transition-all active:scale-95">
@@ -197,11 +214,18 @@
                                                     Assess
                                                 </span>
                                             @endif
-                                            <a href="{{ route('manager.reports.show', $employee) }}"
+                                            <a href="{{ route('manager.assessments.report', $employee) }}"
                                                class="inline-flex items-center gap-1.5 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold px-3 py-2 rounded-xl border border-gray-200 transition-all">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                                 Gap Report
                                             </a>
+                                            @if($employee->managerHasAssessed)
+                                                <a href="{{ route('manager.assessments.journey', $employee) }}"
+                                                   class="inline-flex items-center gap-1.5 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold px-3 py-2 rounded-xl border border-gray-200 transition-all">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                                                    Journey
+                                                </a>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>

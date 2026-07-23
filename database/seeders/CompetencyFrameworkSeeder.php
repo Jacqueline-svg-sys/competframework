@@ -903,7 +903,7 @@ class CompetencyFrameworkSeeder extends Seeder
             ['email' => 'lhi019@lmi-group.local'],
             [
                 'name'     => 'Alexander Boakye',
-                'password' => Hash::make('0248852160'),
+                'password' => Hash::make('0248852160'), 
                 'role'     => 'employee',
             ]
         );

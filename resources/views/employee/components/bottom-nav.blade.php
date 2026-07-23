@@ -47,7 +47,7 @@ $nav = [
 
 {{-- Switch to Manager View — only shown to managers --}}
 @if(Auth::user()->is_manager)
-    <form method="POST" action="{{ route('switch.view') }}"
+    <form method="POST" action="{{ route('switch.view') }}" data-full-reload
           class="flex-1 flex flex-col items-center justify-center">
         @csrf
         <input type="hidden" name="mode" value="manager">

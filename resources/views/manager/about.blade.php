@@ -49,7 +49,7 @@
                         <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center">
                             <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-6m6 6V7M4 20h16"/></svg>
                         </div>
-                        <h3 class="font-bold text-gray-900">Competency Model</h3>
+                        <h3 class="font-bold text-gray-900">Competency Module</h3>
                     </div>
                     <svg class="w-5 h-5 text-gray-400 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
                 </button>

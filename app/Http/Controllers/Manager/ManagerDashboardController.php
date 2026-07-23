@@ -107,7 +107,7 @@ class ManagerDashboardController extends Controller
                 'assessed'   => $assessed,
                 'avg_score'  => $avg,
                 'gap_count'  => $gaps,
-                'report_url' => route('manager.reports.show', $emp),
+               'report_url' => route('manager.assessments.report', $emp),
                 'assess_url' => route('manager.assessments.edit', $emp),
             ];
         });

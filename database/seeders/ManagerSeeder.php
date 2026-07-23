@@ -82,7 +82,7 @@ class ManagerSeeder extends Seeder
             ['name' => 'Mr Dave Dodzi Kwame Hatsu', 'email' => 'd.hatsu@lmi-utilities.com'],
             ['name' => 'Mr Kofi Adabor Ofori-Amanfo', 'email' => 'k.ofori-amanfo@lmi-homes.com'],
             ['name' => 'Mr Emmanuel Anane', 'email' => 'e.anane@lmi-utilities.com'],
-            ['name' => 'Mr SUG033 Emmanuel Anane', 'email' => 'e.anane@lmi-utilities.com'],
+            ['name' => 'Mr Emmanuel Anane', 'email' => 'e.anane@lmi-utilities.com'],
         ];
 
         $seeded  = 0;

@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('employees', function (Blueprint $table) {
@@ -26,39 +23,42 @@ return new class extends Migration
             $table->string('job_grade')->nullable();
             $table->text('notes')->nullable();
 
-            // Core required relationship
             $table->foreignId('department_id')
                   ->constrained('departments')
                   ->onDelete('cascade');
 
-            // Optional: link to system user (for managers/admins)
             $table->foreignId('user_id')
                   ->nullable()
                   ->constrained('users')
                   ->nullOnDelete();
 
-            // === NEW COLUMNS: Denormalized hierarchy for faster queries ===
             $table->foreignId('company_id')
                   ->nullable()
                   ->constrained('companies')
-                  ->nullOnDelete();   // if company deleted → set to null
+                  ->nullOnDelete();
 
             $table->foreignId('subsidiary_id')
                   ->nullable()
                   ->constrained('subsidiaries')
-                  ->nullOnDelete();   // if subsidiary deleted → set to null
+                  ->nullOnDelete();
+
+            // Udemy group assignment
+            $table->enum('udemy_group', [
+                'Group_1',
+                'Group_2',
+                'Group_3',
+                'GIP_Group_1',
+                'GIP_Group_2',
+                'NA',
+            ])->default('NA');
 
             $table->timestamps();
 
-            // Optional indexes for frequent filtering
             $table->index('company_id');
             $table->index('subsidiary_id');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('employees');

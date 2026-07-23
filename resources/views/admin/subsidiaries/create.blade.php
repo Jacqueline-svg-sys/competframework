@@ -104,6 +104,20 @@
                     </div>
                 </div>
 
+                <div class="pt-4 border-t border-gray-100">
+    <label class="relative flex items-start cursor-pointer group">
+        <input type="checkbox" name="is_group_wide" value="1" class="peer hidden"
+               {{ old('is_group_wide') ? 'checked' : '' }}>
+        <div class="w-5 h-5 border-2 border-gray-300 rounded-md mt-0.5 peer-checked:bg-[#8B0000] peer-checked:border-[#8B0000] transition-all flex items-center justify-center">
+            <svg class="w-3 h-3 text-white scale-0 peer-checked:scale-100 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="4"><path d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div class="ml-3">
+            <span class="block text-xs font-bold text-gray-700 uppercase tracking-tight">Group Wide</span>
+            <span class="block text-[10px] text-gray-400 font-medium leading-tight mt-1">Top-level root entity. Overrides parent and sits above all subsidiaries.</span>
+        </div>
+    </label>
+</div>
+
                 {{-- Visual Guide --}}
                 <div class="px-8">
 

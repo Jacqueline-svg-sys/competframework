@@ -60,7 +60,7 @@
                class="mt-3 inline-flex text-xs text-white/50 hover:text-white transition-colors">
                 Sign out →
             </a>
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden" data-full-reload>@csrf</form>
         </div>
     </div>
 </aside>

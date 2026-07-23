@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LMI Holdings — Competency Framework</title>
+    <title>LMI Holdings — Elevate360</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -456,13 +456,13 @@
         <div class="visual-tagline">
             <div class="tagline-line"></div>
             <h2>Develop <em>People,</em><br>Drive Excellence.</h2>
-            <p>LMI Holdings · Competency Framework System</p>
+            <p>LMI Holdings · LMI Elevate360 System</p>
         </div>
 
         <!-- Copyright bottom bar -->
         <div class="visual-copyright">
             <span>&copy; {{ date('Y') }} LMI Holdings. All rights reserved.</span>
-            <span>Competency Framework v1.0</span>
+            <span>LMI Elevate360 v1.0</span>
         </div>
     </div>
 
@@ -471,7 +471,7 @@
         <div class="form-container">
 
             <div class="form-heading">
-                <div class="eyebrow">Competency Framework</div>
+                <div class="eyebrow">LMI Elevate360</div>
                 <h1>Welcome back.</h1>
                 <p>Sign in to your account to get started.</p>
             </div>

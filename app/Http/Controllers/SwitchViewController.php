@@ -27,4 +27,6 @@ class SwitchViewController extends Controller
         session()->forget('view_mode');
         return redirect()->route('manager.dashboard');
     }
+
+    
 }

@@ -64,31 +64,54 @@
                         <tbody class="divide-y divide-gray-100">
                             @forelse($subsidiaries as $subsidiary)
                             <tr class="hover:bg-white/60 transition-colors group">
+
+                                {{-- Name + Icon --}}
                                 <td class="px-8 py-6">
                                     <div class="flex items-center gap-4">
-                                        <div class="w-10 h-10 rounded-xl {{ $subsidiary->is_main ? 'bg-[#8B0000] text-white shadow-lg shadow-[#8B0000]/20' : 'bg-gray-100 text-gray-400' }} flex items-center justify-center font-bold">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold
+                                            {{ $subsidiary->is_group_wide
+                                                ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/20'
+                                                : ($subsidiary->is_main
+                                                    ? 'bg-[#8B0000] text-white shadow-lg shadow-[#8B0000]/20'
+                                                    : 'bg-gray-100 text-gray-400') }}">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                            </svg>
                                         </div>
                                         <span class="font-bold text-gray-900 tracking-tight">{{ $subsidiary->name }}</span>
                                     </div>
                                 </td>
+
+                                {{-- Entity Code --}}
                                 <td class="px-6 py-6">
                                     <span class="text-xs font-black text-gray-400 tracking-widest bg-gray-100 px-2 py-1 rounded-md">
                                         {{ $subsidiary->code ?? 'NO-CODE' }}
                                     </span>
                                 </td>
+
+                                {{-- Parent Entity --}}
                                 <td class="px-6 py-6">
                                     @if($subsidiary->parent)
                                         <div class="flex items-center gap-2 text-sm font-semibold text-gray-600">
-                                            <svg class="w-3 h-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                                            <svg class="w-3 h-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                                            </svg>
                                             {{ $subsidiary->parent->name }}
                                         </div>
                                     @else
-                                        <span class="text-[10px] font-bold text-[#8B0000] uppercase tracking-tighter bg-[#8B0000]/5 px-2 py-1 rounded-lg">Top-Level Root</span>
+                                        <span class="text-[10px] font-bold text-[#8B0000] uppercase tracking-tighter bg-[#8B0000]/5 px-2 py-1 rounded-lg">
+                                            Top-Level Root
+                                        </span>
                                     @endif
                                 </td>
+
+                                {{-- Classification --}}
                                 <td class="px-6 py-6 text-center">
-                                    @if($subsidiary->is_main)
+                                    @if($subsidiary->is_group_wide)
+                                        <span class="inline-flex px-3 py-1 text-[10px] font-black uppercase tracking-widest border border-purple-200 bg-purple-50 text-purple-700 rounded-full">
+                                            GroupWide
+                                        </span>
+                                    @elseif($subsidiary->is_main)
                                         <span class="inline-flex px-3 py-1 text-[10px] font-black uppercase tracking-widest border border-[#8B0000]/20 bg-[#8B0000]/5 text-[#8B0000] rounded-full">
                                             Main Head Office
                                         </span>
@@ -98,11 +121,15 @@
                                         </span>
                                     @endif
                                 </td>
+
+                                {{-- Actions --}}
                                 <td class="px-8 py-6 text-right">
                                     <div class="flex items-center justify-end gap-2">
                                         <a href="{{ route('admin.subsidiaries.edit', $subsidiary) }}"
                                            class="p-2 text-gray-400 hover:text-[#8B0000] hover:bg-white rounded-xl transition-all shadow-sm border border-transparent hover:border-gray-100">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                            </svg>
                                         </a>
 
                                         <form action="{{ route('admin.subsidiaries.destroy', $subsidiary) }}" method="POST" class="inline">
@@ -111,7 +138,9 @@
                                             <button type="submit"
                                                     onclick="return confirm('Deleting this subsidiary may affect linked companies. Continue?')"
                                                     class="p-2 text-gray-400 hover:text-red-600 hover:bg-white rounded-xl transition-all shadow-sm border border-transparent hover:border-gray-100">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5-4h4m-4 0a1 1 0 00-1 1v1h6V4a1 1 0 00-1-1m-4 0h4"/></svg>
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5-4h4m-4 0a1 1 0 00-1 1v1h6V4a1 1 0 00-1-1m-4 0h4"/>
+                                                </svg>
                                             </button>
                                         </form>
                                     </div>
@@ -122,7 +151,9 @@
                                 <td colspan="5" class="px-8 py-24 text-center">
                                     <div class="flex flex-col items-center">
                                         <div class="w-20 h-20 bg-gray-50 text-gray-200 rounded-[2rem] flex items-center justify-center mb-4 border-2 border-dashed border-gray-100">
-                                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                            </svg>
                                         </div>
                                         <h3 class="text-gray-900 font-bold text-lg">No Entities Defined</h3>
                                         <p class="text-gray-500 text-sm mt-1">Subsidiaries are the roots of your organizational tree.</p>
@@ -139,10 +170,24 @@
             </div>
 
             {{-- Structural Summary --}}
-
             <div class="px-4 py-2 flex items-center justify-between">
                 <p class="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">Total Entities: {{ $subsidiaries->count() }}</p>
                 <div class="flex gap-4">
+                    {{-- Legend --}}
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-purple-500 uppercase tracking-widest">
+                            <span class="w-2 h-2 rounded-full bg-purple-500 inline-block"></span>
+                            Group Wide
+                        </span>
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-[#8B0000] uppercase tracking-widest">
+                            <span class="w-2 h-2 rounded-full bg-[#8B0000] inline-block"></span>
+                            Main Head Office
+                        </span>
+                        <span class="flex items-center gap-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                            <span class="w-2 h-2 rounded-full bg-gray-300 inline-block"></span>
+                            Subsidiary
+                        </span>
+                    </div>
                     <span class="flex items-center gap-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-widest italic">
                         * Only one Main Head Office is permitted.
                     </span>

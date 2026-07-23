@@ -10,7 +10,7 @@
 
             {{-- Hero --}}
             <div class="relative bg-gradient-to-br from-[#5C0000] via-[#8B0000] to-[#A52020] rounded-2xl p-10 overflow-hidden">
-                <h1 class="text-3xl font-extrabold text-white mb-3 relative">Welcome to the LMI Competency Framework</h1>
+                <h1 class="text-3xl font-extrabold text-white mb-3 relative">Welcome to LMI Elevate360</h1>
                 <p class="text-white/80 text-sm max-w-xl leading-relaxed relative">The Group-wide reference point for defining the skills, knowledge, abilities and behaviours required to succeed at LMI Holdings.</p>
             </div>
 

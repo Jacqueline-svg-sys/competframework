@@ -13,12 +13,11 @@ class CourseRecommendationController extends Controller
      * Show the recommendation form with list of employees
      * under this manager.
      */
-    public function index()
-    {
-        $manager   = auth()->user()->employee;
-        $employees = Employee::where('manager_id', $manager->id)->get();
-        return view('manager.course-recommendations', compact('employees'));
-    }
+   public function index()
+{
+    $employees = Employee::where('manager_id', auth()->user()->id)->get();
+    return view('manager.course-recommendations', compact('employees'));
+}
 
     /**
      * Generate course recommendations for a selected employee.

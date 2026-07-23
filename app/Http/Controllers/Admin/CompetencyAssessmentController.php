@@ -43,21 +43,42 @@ class CompetencyAssessmentController extends Controller
         ));
     }
 
+    // Added 'assessment_cycle' to the updateOrCreate match keys, mirroring
+    // Manager\AssessmentController::update(), so a new cycle creates a new
+    // row instead of overwriting the last one, giving journey() a real
+    // history to chart.
     public function update(Request $request, Employee $employee)
     {
-        $scores     = $request->input('scores', []);
-        $activities = $request->input('activities', []);
+        $request->validate([
+            'scores'            => 'required|array',
+            'scores.*'          => 'nullable|integer|min:0|max:5',
+            'activities'        => 'nullable|array',
+            'activities.*'      => 'nullable|string|max:500',
+            'target_year'       => 'nullable|array',
+            'target_year.*'     => 'nullable|integer|min:2000|max:2100',
+            'target_month'      => 'nullable|array',
+            'target_month.*'    => 'nullable|integer|min:1|max:12',
+        ]);
 
-        foreach ($scores as $competencyId => $score) {
+        // Same cadence/logic as the manager side — keep in sync if the
+        // cycle definition ever changes (e.g. quarterly -> yearly).
+        $cycle = now()->year . '-Q' . (int) ceil(now()->month / 3);
+
+        foreach ($request->scores as $competencyId => $score) {
+            if (is_null($score)) continue;
+
             CompetencyAssessment::updateOrCreate(
                 [
-                    'employee_id'   => $employee->id,
-                    'competency_id' => $competencyId,
-                    'assessor_type' => 'manager',
+                    'employee_id'      => $employee->id,
+                    'competency_id'    => $competencyId,
+                    'assessor_type'    => 'manager',
+                    'assessment_cycle' => $cycle,
                 ],
                 [
                     'assessment_score'     => $score,
-                    'recommended_activity' => $activities[$competencyId] ?? null,
+                    'recommended_activity' => $request->activities[$competencyId] ?? null,
+                    'target_year'          => $request->input("target_year.{$competencyId}"),
+                    'target_month'         => $request->input("target_month.{$competencyId}"),
                     'assessed_by'          => Auth::id(),
                     'assessed_at'          => now(),
                 ]
@@ -130,6 +151,67 @@ EOT;
         $suggestion = trim($response->choices[0]->message->content);
 
         return response()->json(['suggestion' => $suggestion]);
+    }
+
+    // ── journey: admin-facing competency history/timeline view. ──
+    // Admin has no manager-scoping restriction, so any employee can be
+    // viewed directly. Duplicated from Manager\AssessmentController::
+    // buildJourneyView() (also duplicated in Employee\AssessmentController) —
+    // if this logic drifts across the three, consider extracting it into a
+    // shared trait/service.
+    public function journey(Employee $employee)
+    {
+        $competencies = Competency::orderBy('competency_type')->orderBy('order')->get();
+
+        $required = CompetencyProfile::where('job_grade', $employee->job_grade)
+            ->pluck('required_score', 'competency_id');
+
+        $history = CompetencyAssessment::where('employee_id', $employee->id)
+            ->whereIn('assessor_type', ['self', 'manager'])
+            ->whereNotNull('assessment_cycle')
+            ->orderBy('assessment_cycle')
+            ->get()
+            ->groupBy('competency_id');
+
+        // All cycles that appear anywhere in this employee's history, sorted.
+        $allCycles = $history->flatten()
+            ->pluck('assessment_cycle')
+            ->unique()
+            ->sort()
+            ->values();
+
+        // Per-competency data: current snapshot + full timeline series.
+        $journey = $competencies->map(function ($competency) use ($history, $required, $allCycles) {
+            $rows = $history->get($competency->id, collect())->groupBy('assessment_cycle');
+
+            $selfSeries    = [];
+            $managerSeries = [];
+            foreach ($allCycles as $cycle) {
+                $cycleRows = $rows->get($cycle, collect());
+                $selfSeries[]    = $cycleRows->firstWhere('assessor_type', 'self')?->assessment_score;
+                $managerSeries[] = $cycleRows->firstWhere('assessor_type', 'manager')?->assessment_score;
+            }
+
+            // Latest manager score = current standing, for the snapshot chart.
+            $latestManagerScore = collect($managerSeries)->filter(fn($v) => !is_null($v))->last();
+
+            return [
+                'id'             => $competency->id,
+                'name'           => $competency->sub_competency ?? $competency->name,
+                'type'           => $competency->competency_type,
+                'required'       => $required->get($competency->id),
+                'latest_manager' => $latestManagerScore,
+                'self_series'    => $selfSeries,
+                'manager_series' => $managerSeries,
+            ];
+        });
+
+        // Group snapshot data by competency_type for the radar/grouped bar view.
+        $snapshotByType = $journey->groupBy('type');
+
+        return view('admin.assessments.journey', compact(
+            'employee', 'journey', 'snapshotByType', 'allCycles'
+        ));
     }
 
     public function report(Employee $employee)

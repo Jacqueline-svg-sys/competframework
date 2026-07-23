@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
     AdminUserSeeder::class,
     CompetencyFrameworkSeeder::class,
     ManagerSeeder::class, // Add this
+    CriticalityDimensionSeeder::class,
 ]);
     }
 }

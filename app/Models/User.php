@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -16,6 +17,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_manager',
     ];
 
     protected $hidden = [
@@ -28,6 +30,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password'          => 'hashed',
+            'is_manager'        => 'boolean',
         ];
     }
 
@@ -49,9 +52,9 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    public function isManager(): bool
+    public function hasManagerAccess(): bool
     {
-        return $this->role === 'manager' || ($this->employee && $this->employee->is_manager);
+        return in_array($this->role, ['admin', 'manager']);
     }
 
     public function isEmployee(): bool
@@ -59,8 +62,8 @@ class User extends Authenticatable
         return in_array($this->role, ['employee', 'manager']);
     }
 
-    public function hasManagerAccess(): bool
-    {
-        return in_array($this->role, ['admin', 'manager']);
-    }
+    public function managedEmployees(): HasMany
+{
+    return $this->hasMany(Employee::class, 'manager_id');
+}
 }

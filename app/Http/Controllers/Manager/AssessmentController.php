@@ -11,32 +11,20 @@ use App\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use OpenAI\Laravel\Facades\OpenAI;
+use App\Notifications\ManagerAssessmentCompleted;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ManagerEmployeesExport;
 
 class AssessmentController extends Controller
 {
-    // ── Resolve the current manager's Employee record (if any) ──
-    //
-    // employees.manager_id is a User FK (→ users.id).
-    // Auth::id() is the User ID of whoever is logged in.
-    // So the correct query is always:
-    //
-    //   Employee::where('manager_id', Auth::id())
-    //
-    // If your database has rows where manager_id was accidentally
-    // set to the manager's *Employee* ID instead of their *User* ID,
-    // the fallback below will also catch those rows.
-    //
     private function getManagerEmployees(): \Illuminate\Database\Eloquent\Collection
     {
         $user = Auth::user();
 
-        // Primary lookup: manager_id = users.id  (correct FK)
         $employees = Employee::where('manager_id', $user->id)
             ->with(['department', 'subsidiary'])
             ->get();
 
-        // Fallback: manager_id was saved as the manager's Employee.id
-        // (common data-entry mistake). Merge without duplicates.
         if ($employees->isEmpty()) {
             $managerEmployee = Employee::where('user_id', $user->id)->first();
 
@@ -50,7 +38,7 @@ class AssessmentController extends Controller
         return $employees;
     }
 
-    // ── index: list all employees under this manager ────────────
+    // ── index ────────────────────────────────────────────────────
     public function index()
     {
         $employees = $this->getManagerEmployees();
@@ -68,7 +56,7 @@ class AssessmentController extends Controller
         return view('manager.assessments.index', compact('employees'));
     }
 
-    // ── edit: show manager assessment form for an employee ──────
+    // ── edit ─────────────────────────────────────────────────────
     public function edit(Employee $employee)
     {
         $this->authorizeEmployee($employee);
@@ -77,7 +65,11 @@ class AssessmentController extends Controller
             ->self()
             ->exists();
 
-        abort_if(!$hasSelfAssessment, 403, 'Employee has not submitted a self-assessment yet.');
+        // Redirect back with a friendly message instead of a raw 403
+        if (!$hasSelfAssessment) {
+            return redirect()->route('manager.assessments.index')
+                ->with('error', 'This employee has not submitted a self-assessment yet.');
+        }
 
         $competencies = Competency::orderBy('competency_type')->orderBy('order')->get();
 
@@ -100,41 +92,61 @@ class AssessmentController extends Controller
         ));
     }
 
-    // ── update: store / update manager assessment ────────────────
+    // ── update ───────────────────────────────────────────────────
+    // Added 'assessment_cycle' to the updateOrCreate match keys so a new
+    // cycle creates a new row instead of overwriting the last one, giving
+    // us a real history to chart in journey().
     public function update(Request $request, Employee $employee)
     {
         $this->authorizeEmployee($employee);
 
         $request->validate([
-            'scores'       => 'required|array',
-            'scores.*'     => 'nullable|integer|min:0|max:5',
-            'activities'   => 'nullable|array',
-            'activities.*' => 'nullable|string|max:500',
+            'scores'            => 'required|array',
+            'scores.*'          => 'nullable|integer|min:0|max:5',
+            'activities'        => 'nullable|array',
+            'activities.*'      => 'nullable|string|max:500',
+            'target_year'       => 'nullable|array',
+            'target_year.*'     => 'nullable|integer|min:2000|max:2100',
+            'target_month'      => 'nullable|array',
+            'target_month.*'    => 'nullable|integer|min:1|max:12',
         ]);
+
+        // Define how a "cycle" is calculated. Quarterly shown here — change
+        // to yearly/half-yearly to match your actual review cadence. Cast
+        // to (int) since ceil() returns a float in PHP.
+        $cycle = now()->year . '-Q' . (int) ceil(now()->month / 3);
 
         foreach ($request->scores as $competencyId => $score) {
             if (is_null($score)) continue;
 
             CompetencyAssessment::updateOrCreate(
                 [
-                    'employee_id'   => $employee->id,
-                    'competency_id' => $competencyId,
-                    'assessor_type' => 'manager',
+                    'employee_id'      => $employee->id,
+                    'competency_id'    => $competencyId,
+                    'assessor_type'    => 'manager',
+                    'assessment_cycle' => $cycle,
                 ],
                 [
                     'assessment_score'     => $score,
                     'recommended_activity' => $request->activities[$competencyId] ?? null,
+                    'target_year'          => $request->input("target_year.{$competencyId}"),
+                    'target_month'         => $request->input("target_month.{$competencyId}"),
                     'assessed_by'          => Auth::id(),
                     'assessed_at'          => now(),
                 ]
             );
         }
 
+        $employeeUser = \App\Models\User::find($employee->user_id);
+        if ($employeeUser) {
+            $employeeUser->notify(new ManagerAssessmentCompleted($employee));
+        }
+
         return redirect()->route('manager.assessments.index')
             ->with('success', "Assessment for {$employee->full_name} submitted successfully.");
     }
 
-    // ── aiSuggest: AI activity suggestion ───────────────────────
+    // ── aiSuggest ────────────────────────────────────────────────
     public function aiSuggest(Request $request, Employee $employee)
     {
         $this->authorizeEmployee($employee);
@@ -155,14 +167,13 @@ class AssessmentController extends Controller
             ->where('competency_id', $competency->id)
             ->value('required_score');
 
-        // Extract variables first — PHP does not allow ?? inside heredoc interpolation
-        $promptName      = $employee->full_name;
-        $promptTitle     = $employee->job_title  ?? 'N/A';
-        $promptGrade     = $employee->job_grade   ?? 'N/A';
-        $promptComp      = $competency->name;
-        $promptRequired  = $required              ?? 'N/A';
-        $promptSelf      = $selfScore             ?? 'N/A';
-        $promptManager   = $request->manager_score ?? 'N/A';
+        $promptName     = $employee->full_name;
+        $promptTitle    = $employee->job_title   ?? 'N/A';
+        $promptGrade    = $employee->job_grade    ?? 'N/A';
+        $promptComp     = $competency->name;
+        $promptRequired = $required               ?? 'N/A';
+        $promptSelf     = $selfScore              ?? 'N/A';
+        $promptManager  = $request->manager_score ?? 'N/A';
 
         $prompt = <<<EOT
 Employee: {$promptName}
@@ -196,7 +207,7 @@ EOT;
         return response()->json(['suggestion' => $suggestion]);
     }
 
-    // ── report: side-by-side self vs manager results ─────────────
+    // ── report ───────────────────────────────────────────────────
     public function report(Employee $employee)
     {
         $this->authorizeEmployee($employee);
@@ -259,49 +270,88 @@ EOT;
         ));
     }
 
-    // ── export ───────────────────────────────────────────────────
-    public function export(Employee $employee = null)
+    // ── journey ──────────────────────────────────────────────────
+    // Manager-facing entry point for the competency history/timeline view.
+    public function journey(Employee $employee)
     {
-        if ($employee) {
-            $this->authorizeEmployee($employee);
-            $employees = collect([$employee]);
-        } else {
-            $employees = $this->getManagerEmployees();
-        }
+        $this->authorizeEmployee($employee);
 
+        return $this->buildJourneyView($employee);
+    }
+
+    // Shared builder so both manager and employee routes stay in sync.
+    // Employee\AssessmentController::buildJourneyView() duplicates this —
+    // if this logic drifts, consider extracting it into a shared
+    // trait/service consumed by both controllers.
+    private function buildJourneyView(Employee $employee)
+    {
         $competencies = Competency::orderBy('competency_type')->orderBy('order')->get();
 
-        $data = $employees->map(function ($emp) use ($competencies) {
-            $profile = CompetencyProfile::where('job_grade', $emp->job_grade)
-                ->pluck('required_score', 'competency_id');
+        $required = CompetencyProfile::where('job_grade', $employee->job_grade)
+            ->pluck('required_score', 'competency_id');
 
-            $selfAssessments = CompetencyAssessment::where('employee_id', $emp->id)
-                ->self()
-                ->get()
-                ->keyBy('competency_id');
+        $history = CompetencyAssessment::where('employee_id', $employee->id)
+            ->whereIn('assessor_type', ['self', 'manager'])
+            ->whereNotNull('assessment_cycle')
+            ->orderBy('assessment_cycle')
+            ->get()
+            ->groupBy('competency_id');
 
-            $managerAssessments = CompetencyAssessment::where('employee_id', $emp->id)
-                ->manager()
-                ->get()
-                ->keyBy('competency_id');
+        // All cycles that appear anywhere in this employee's history, sorted.
+        $allCycles = $history->flatten()
+            ->pluck('assessment_cycle')
+            ->unique()
+            ->sort()
+            ->values();
+
+        // Per-competency data: current snapshot + full timeline series.
+        $journey = $competencies->map(function ($competency) use ($history, $required, $allCycles) {
+            $rows = $history->get($competency->id, collect())->groupBy('assessment_cycle');
+
+            $selfSeries    = [];
+            $managerSeries = [];
+            foreach ($allCycles as $cycle) {
+                $cycleRows = $rows->get($cycle, collect());
+                $selfSeries[]    = $cycleRows->firstWhere('assessor_type', 'self')?->assessment_score;
+                $managerSeries[] = $cycleRows->firstWhere('assessor_type', 'manager')?->assessment_score;
+            }
+
+            // Latest manager score = current standing, for the snapshot chart.
+            $latestManagerScore = collect($managerSeries)->filter(fn($v) => !is_null($v))->last();
 
             return [
-                'employee'           => $emp,
-                'profile'            => $profile,
-                'selfAssessments'    => $selfAssessments,
-                'managerAssessments' => $managerAssessments,
-                'competencies'       => $competencies,
+                'id'             => $competency->id,
+                'name'           => $competency->sub_competency ?? $competency->name,
+                'type'           => $competency->competency_type,
+                'required'       => $required->get($competency->id),
+                'latest_manager' => $latestManagerScore,
+                'self_series'    => $selfSeries,
+                'manager_series' => $managerSeries,
             ];
         });
 
-        return view('manager.assessments.export', compact('data', 'competencies'));
+        // Group snapshot data by competency_type for the radar/grouped bar view.
+        $snapshotByType = $journey->groupBy('type');
+
+        return view('manager.assessments.journey', compact(
+            'employee', 'journey', 'snapshotByType', 'allCycles'
+        ));
+    }
+
+    // ── export ───────────────────────────────────────────────────
+    public function export(Request $request, ?Employee $employee = null)
+    {
+        if ($employee) {
+            $this->authorizeEmployee($employee);
+        }
+
+        return Excel::download(
+            new ManagerEmployeesExport($request, $employee),
+            'employee-assessments-' . now()->format('Y-m-d') . '.xlsx'
+        );
     }
 
     // ── Authorization helper ─────────────────────────────────────
-    //
-    // Checks both FK conventions: manager_id = User ID (correct)
-    // and manager_id = Employee ID (legacy fallback).
-    //
     private function authorizeEmployee(Employee $employee): void
     {
         $user = Auth::user();

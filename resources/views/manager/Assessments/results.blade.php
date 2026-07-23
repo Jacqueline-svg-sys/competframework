@@ -1,18 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 @include('components.head')
-<body class="bg-[#f5f5f7] min-h-screen flex overflow-hidden" x-data="{ mobileMenu: false, profileMenu: false }">
+<body class="bg-[#f5f5f7] min-h-screen flex overflow-hidden" x-data="{ mobileMenu: false, profileMenu: false, sidebarOpen: true }">
 
-    @include('components.nav')
+    @include('manager.components.sidebar')
 
     <main class="flex-1 flex flex-col min-w-0 relative h-screen overflow-y-auto">
         <div class="fixed top-[-10%] right-[-5%] w-[500px] h-[500px] bg-[#C41E1E]/5 rounded-full blur-[120px] pointer-events-none"></div>
 
-        @include('components.header')
+        @php
+            $total         = $competencies->count();
+            $withGap       = collect($gaps)->filter(fn($r) => !is_null($r['gap']) && $r['gap'] > 0);
+            $noGap         = collect($gaps)->filter(fn($r) => !is_null($r['gap']) && $r['gap'] <= 0);
+            $notAssessed   = collect($gaps)->filter(fn($r) => is_null($r['manager_score']));
+            $assessedCount = collect($gaps)->filter(fn($r) => !is_null($r['manager_score']))->count();
+
+            $readinessPct  = $total > 0 ? round(($noGap->count() / $total) * 100) : 0;
+            $circumference = round(2 * 3.14159 * 50);
+            $dashOffset    = round($circumference * (1 - $readinessPct / 100));
+            $ringColor     = $readinessPct === 100 ? '#22c55e' : ($readinessPct >= 50 ? '#f59e0b' : '#ef4444');
+            $grouped       = collect($gaps)->groupBy(fn($r) => $r['competency']->competency_type);
+        @endphp
 
         <div class="p-4 lg:p-8 space-y-8">
 
-            {{-- ── Page Header ──────────────────────────────────────── --}}
+            {{-- ── Page Header ─────────────────────────────────────────── --}}
             <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
                     <a href="{{ route('manager.assessments.index') }}"
@@ -34,7 +46,7 @@
                     </div>
                 </div>
                 <a href="{{ route('manager.assessments.edit', $employee) }}"
-                   class="inline-flex items-center gap-2 bg-[#8B0000] hover:bg-[#5C0000] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-[#8B0000]/20 transition-all active:scale-95">
+                   class="inline-flex items-center gap-2 bg-[#8B0000] hover:bg-[#5C0000] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-[#8B0000]/20 transition-all active:scale-95 self-start sm:self-auto">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
                     </svg>
@@ -42,40 +54,27 @@
                 </a>
             </section>
 
-            {{-- ── Summary Stats ────────────────────────────────────── --}}
-            @php
-                $total        = $competencies->count();
-                $withGap      = collect($gaps)->filter(fn($r) => !is_null($r['gap']) && $r['gap'] > 0);
-                $noGap        = collect($gaps)->filter(fn($r) => !is_null($r['gap']) && $r['gap'] <= 0);
-                $notAssessed  = collect($gaps)->filter(fn($r) => is_null($r['manager_score']));
-                $assessedCount = collect($gaps)->filter(fn($r) => !is_null($r['manager_score']))->count();
-
-                $readinessPct  = $total > 0 ? round(($noGap->count() / $total) * 100) : 0;
-                $circumference = round(2 * 3.14159 * 50);
-                $dashOffset    = round($circumference * (1 - $readinessPct / 100));
-                $ringColor     = $readinessPct === 100 ? '#22c55e' : ($readinessPct >= 50 ? '#f59e0b' : '#ef4444');
-            @endphp
-
+            {{-- ── Summary Stats ────────────────────────────────────────── --}}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass-panel rounded-2xl p-5 border border-white/50">
+                <div class="glass-panel rounded-2xl p-5 border border-white/50 shadow-xl">
                     <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Total Competencies</p>
                     <p class="text-3xl font-bold text-gray-900">{{ $total }}</p>
                 </div>
-                <div class="glass-panel rounded-2xl p-5 border border-white/50">
+                <div class="glass-panel rounded-2xl p-5 border border-white/50 shadow-xl">
                     <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Assessed</p>
                     <p class="text-3xl font-bold text-gray-900">{{ $assessedCount }}</p>
                 </div>
-                <div class="glass-panel rounded-2xl p-5 border border-red-100">
+                <div class="glass-panel rounded-2xl p-5 border border-red-100/60 shadow-xl">
                     <p class="text-[10px] font-bold uppercase tracking-widest text-red-400 mb-1">Gaps Identified</p>
                     <p class="text-3xl font-bold text-red-600">{{ $withGap->count() }}</p>
                 </div>
-                <div class="glass-panel rounded-2xl p-5 border border-green-100">
+                <div class="glass-panel rounded-2xl p-5 border border-green-100/60 shadow-xl">
                     <p class="text-[10px] font-bold uppercase tracking-widest text-green-500 mb-1">Meeting / Exceeding</p>
                     <p class="text-3xl font-bold text-green-600">{{ $noGap->count() }}</p>
                 </div>
             </div>
 
-            {{-- ── Overall Readiness Widget ─────────────────────────── --}}
+            {{-- ── Overall Readiness ────────────────────────────────────── --}}
             <div class="glass-panel rounded-2xl p-6 border border-white/50 shadow-xl flex flex-col sm:flex-row items-center gap-8">
                 <div class="flex flex-col items-center">
                     <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Overall Readiness</p>
@@ -95,7 +94,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="flex flex-col gap-4 text-sm">
                     <div class="flex items-center justify-between gap-16">
                         <div class="flex items-center gap-2">
@@ -121,11 +119,7 @@
                 </div>
             </div>
 
-            {{-- ── Results Table grouped by competency type ─────────── --}}
-            @php
-                $grouped = collect($gaps)->groupBy(fn($r) => $r['competency']->competency_type);
-            @endphp
-
+            {{-- ── Results grouped by competency type ─────────────────── --}}
             @foreach($grouped as $type => $typeRows)
                 <div class="space-y-4">
                     <div class="flex items-center gap-4">
@@ -152,7 +146,7 @@
                                         <th class="px-6 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Recommended Activity</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-gray-100">
+                                <tbody class="divide-y divide-gray-100/60">
                                     @foreach($typeRows as $row)
                                         @php
                                             $gap          = $row['gap'];
@@ -161,24 +155,22 @@
                                             $assessed     = !is_null($managerScore);
 
                                             $gapColor = match(true) {
-                                                !$assessed     => 'text-gray-300',
-                                                $gap > 0       => 'text-red-600',
-                                                $gap === 0     => 'text-green-600',
-                                                default        => 'text-blue-600',
+                                                !$assessed => 'text-gray-300',
+                                                $gap > 0   => 'text-red-600',
+                                                $gap === 0 => 'text-green-600',
+                                                default    => 'text-blue-600',
                                             };
-
                                             $gapBg = match(true) {
                                                 !$assessed => '',
                                                 $gap > 0   => 'bg-red-50',
                                                 $gap === 0 => 'bg-green-50',
                                                 default    => 'bg-blue-50',
                                             };
-
                                             $gapLabel = match(true) {
-                                                !$assessed     => '—',
-                                                $gap > 0       => '-' . $gap,
-                                                $gap === 0     => '✓',
-                                                default        => '+' . abs($gap),
+                                                !$assessed => '—',
+                                                $gap > 0   => '-' . $gap,
+                                                $gap === 0 => '✓',
+                                                default    => '+' . abs($gap),
                                             };
                                         @endphp
                                         <tr class="hover:bg-white/60 transition-colors {{ $gap > 0 && $assessed ? 'bg-red-50/30' : '' }}">
@@ -235,5 +227,6 @@
 
         </div>
     </main>
+
 </body>
 </html>

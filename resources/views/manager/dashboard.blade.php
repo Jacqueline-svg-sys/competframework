@@ -6,6 +6,8 @@
     @include('manager.components.sidebar')
 
     <main class="flex-1 flex flex-col min-w-0 relative h-screen overflow-y-auto">
+        @include('manager.components.header')
+
         <div class="p-4 lg:p-8 space-y-8">
 
             <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

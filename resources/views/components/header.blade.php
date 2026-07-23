@@ -17,7 +17,7 @@
             </svg>
         </button>
 
-        <h2 class="text-lg lg:text-xl font-semibold text-gray-800 tracking-tight">Dashboard</h2>
+        <h2 class="text-lg lg:text-xl font-semibold text-gray-800 tracking-tight">LMI Elevate360</h2>
     </div>
 
     <div class="flex items-center gap-2 lg:gap-4">
@@ -147,7 +147,9 @@
                 </div>
                 <div class="hidden sm:block text-left leading-tight">
                     <p class="text-sm font-semibold text-gray-800">{{ Auth::user()->name }}</p>
-                    <p class="text-[11px] text-gray-500">Administrator</p>
+                   <p class="text-[11px] text-gray-500">
+    {{ Auth::user()->is_manager ? 'Manager' : ucfirst(Auth::user()->role) }}
+</p>
                 </div>
                 <svg class="w-4 h-4 text-gray-400 hidden sm:block transition-transform duration-200" :class="profileMenu ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"></path></svg>
             </button>
@@ -165,7 +167,7 @@
                 </div>
 
                 <div class="p-2 border-t border-gray-100">
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-full-reload>
                         @csrf
                         <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#C41E1E] font-semibold hover:bg-red-50 rounded-xl transition-colors text-left">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>

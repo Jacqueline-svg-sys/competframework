@@ -93,7 +93,7 @@
             <div class="accordion-icon-wrap" style="background:#ecfdf5;">
                 <svg width="22" height="22" fill="none" stroke="#059669" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-6m6 6V7M4 20h16"/></svg>
             </div>
-            <h3>Competency Model</h3>
+            <h3>Competency Module</h3>
         </div>
         <svg class="accordion-chevron" id="chevron-competency-model" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
     </div>

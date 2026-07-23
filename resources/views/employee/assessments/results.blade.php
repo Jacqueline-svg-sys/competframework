@@ -25,13 +25,21 @@
                 </p>
             @endif
         </div>
-
-        {{-- Self Assessment Button --}}
-        <a href="{{ route('employee.assessments.self') }}"
-           class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
-            Submit / Edit Self Assessment
-        </a>
-    </div>
+        
+{{-- Self Assessment Button --}}
+        <div class="flex items-center gap-3">
+            <a href="{{ route('employee.assessments.journey') }}"
+               class="inline-flex items-center gap-2 bg-white border border-gray-200 hover:border-[#8B0000] hover:text-[#8B0000] text-gray-600 text-sm font-medium px-4 py-2 rounded-lg transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M18.7 8l-5.1 5.2-3-3L5 15.1"/>
+                </svg>
+                View My Journey
+            </a>
+            <a href="{{ route('employee.assessments.self') }}"
+               class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                Submit / Edit Self Assessment
+            </a>
+        </div>
 
     {{-- Empty state --}}
     @if($assessments->isEmpty() && $selfAssessments->isEmpty())
@@ -50,7 +58,7 @@
             $selfDone   = $gaps->filter(fn($g) => !is_null($g['self_score']))->count();
         @endphp
 
-       <div class="grid grid-cols-4 gap-4 mb-8">
+       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
                 <p class="text-3xl font-bold text-blue-700">{{ $assessed->count() }}</p>
                 <p class="text-sm text-blue-600 mt-1">Competencies Assessed</p>
