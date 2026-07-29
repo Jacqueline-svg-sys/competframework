@@ -110,8 +110,24 @@
             redirect: 'follow',
         })
             .then(function (response) {
-                if (!response.ok && response.status >= 500) {
-                    throw new Error('Server error ' + response.status);
+                if (!response.ok) {
+                    // A guard like abort_if/abort_unless, or a ValidationException,
+                    // renders as a bare JSON body (no <main>) when the request is
+                    // detected as AJAX (see the X-Requested-With header above) —
+                    // there's nothing to swap in, so without this the error was
+                    // silently discarded and the page just quietly reloaded as if
+                    // the click/keystrokes had done nothing at all.
+                    var contentType = response.headers.get('content-type') || '';
+                    if (contentType.indexOf('application/json') !== -1) {
+                        return response.json().then(function (data) {
+                            setDisabled(form, false);
+                            alert(data.message || 'This action could not be completed. Please refresh the page and try again.');
+                        });
+                    }
+
+                    if (response.status >= 500) {
+                        throw new Error('Server error ' + response.status);
+                    }
                 }
 
                 return response.text().then(function (html) {

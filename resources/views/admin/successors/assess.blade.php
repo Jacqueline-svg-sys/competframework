@@ -211,9 +211,9 @@
                 </div>
 
                 <div class="flex items-center gap-3 pb-8">
-                    <button type="submit"
+                    <button type="submit" onclick="return confirm('Submit this readiness assessment to the manager for approval? You won\'t be able to edit it until they reopen it.')"
                             class="inline-flex items-center gap-2 bg-[#8B0000] text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-[#8B0000]/20 hover:bg-[#5C0000] transition-all active:scale-95">
-                        Save Assessment
+                        Submit for Approval
                     </button>
                     <a href="{{ route('admin.successors.show', $successor) }}"
                        class="px-5 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all">

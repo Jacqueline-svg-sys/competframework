@@ -53,6 +53,7 @@
                                 <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Critical Role</th>
                                 <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Target Role</th>
                                 <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">Readiness</th>
+                                <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-center">Status</th>
                                 <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-right">Actions</th>
                             </tr>
                         </thead>
@@ -77,6 +78,12 @@
                                 </td>
                                 <td class="px-6 py-6 text-center">
                                     <span class="inline-flex px-3 py-1 text-[10px] font-black uppercase tracking-widest border rounded-full {{ $successor->readiness ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-gray-50 text-gray-400 border-gray-100' }}">{{ $successor->readiness_label }}</span>
+                                </td>
+                                <td class="px-6 py-6 text-center">
+                                    <span class="inline-flex px-3 py-1 text-[10px] font-black uppercase tracking-widest border rounded-full
+                                        {{ $successor->isActive() ? 'bg-amber-50 text-amber-700 border-amber-100' : ($successor->isPendingApproval() ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-emerald-50 text-emerald-700 border-emerald-100') }}">
+                                        {{ $successor->isActive() ? 'Active' : ($successor->isPendingApproval() ? 'Pending' : 'Approved') }}
+                                    </span>
                                 </td>
                                 <td class="px-8 py-6 text-right">
                                     <div class="flex items-center justify-end gap-2">

@@ -55,7 +55,7 @@
                                 </div>
                                 <div class="md:col-span-6">
                                     <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Target</label>
-                                    <textarea name="values[{{ $loop->index }}][target]" rows="2"
+                                    <textarea name="values[{{ $loop->index }}][target]" rows="2" required
                                               class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-[#8B0000]/40 text-gray-700 resize-none">{{ $value->target }}</textarea>
                                 </div>
                                 <div class="md:col-span-1">
@@ -116,7 +116,7 @@
                 </div>
                 <div class="md:col-span-6">
                     <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Target</label>
-                    <textarea name="values[${rowIndex}][target]" rows="2"
+                    <textarea name="values[${rowIndex}][target]" rows="2" required
                               class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white focus:outline-none focus:border-[#8B0000]/40 text-gray-700 resize-none"></textarea>
                 </div>
                 <div class="md:col-span-1">

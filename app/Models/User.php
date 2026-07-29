@@ -63,7 +63,28 @@ class User extends Authenticatable
     }
 
     public function managedEmployees(): HasMany
-{
-    return $this->hasMany(Employee::class, 'manager_id');
-}
+    {
+        return $this->hasMany(Employee::class, 'manager_id');
+    }
+
+    // ========================================
+    // Notification Helpers
+    // ========================================
+
+    /**
+     * Send a notification to every admin — for oversight of significant
+     * events (calibration, succession planning, improvement plans) that
+     * admins should know about even when another admin performed the
+     * action. Pass the acting admin's id to skip notifying themselves.
+     */
+    public static function notifyAdmins($notification, ?int $exceptUserId = null): void
+    {
+        $admins = static::where('role', 'admin')
+            ->when($exceptUserId, fn ($q) => $q->where('id', '!=', $exceptUserId))
+            ->get();
+
+        if ($admins->isNotEmpty()) {
+            \Illuminate\Support\Facades\Notification::send($admins, $notification);
+        }
+    }
 }

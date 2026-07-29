@@ -26,6 +26,12 @@ class Successor extends Model
         ['min' => 0, 'max' => 59, 'readiness' => 'Long Term'],
     ];
 
+    const STATUS_ACTIVE = 'active';
+
+    const STATUS_PENDING_APPROVAL = 'pending_approval';
+
+    const STATUS_APPROVED = 'approved';
+
     protected $fillable = [
         'critical_role_id',
         'employee_id',
@@ -33,6 +39,16 @@ class Successor extends Model
         'target_job_grade',
         'readiness',
         'notes',
+        'status',
+        'submitted_for_approval_by',
+        'submitted_for_approval_at',
+        'approved_by',
+        'approved_at',
+    ];
+
+    protected $casts = [
+        'submitted_for_approval_at' => 'datetime',
+        'approved_at' => 'datetime',
     ];
 
     public function criticalRole(): BelongsTo
@@ -50,9 +66,34 @@ class Successor extends Model
         return $this->hasMany(SuccessorCompetencyScore::class);
     }
 
+    public function submittedForApprovalBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_for_approval_by');
+    }
+
+    public function approvedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
     public function getReadinessLabelAttribute(): string
     {
         return self::READINESS_LABELS[$this->readiness] ?? 'Not Assessed';
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function isPendingApproval(): bool
+    {
+        return $this->status === self::STATUS_PENDING_APPROVAL;
+    }
+
+    public function isApproved(): bool
+    {
+        return $this->status === self::STATUS_APPROVED;
     }
 
     /**

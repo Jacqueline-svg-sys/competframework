@@ -54,7 +54,7 @@ class DevelopmentPlanController extends Controller
 
         $selectedPlanEmployeeId = $request->filled('plan_employee') ? (int) $request->plan_employee : null;
         $selectedPlanEmployee = $selectedPlanEmployeeId
-            ? Employee::with('successorIdentification')->find($selectedPlanEmployeeId)
+            ? Employee::with(['successorIdentification', 'developmentPlanSubmittedBy', 'developmentPlanApprovedBy'])->find($selectedPlanEmployeeId)
             : null;
 
         $planRecommendations = null;
@@ -74,7 +74,8 @@ class DevelopmentPlanController extends Controller
             $planInterventions = SuccessorCompetencyScore::query()
                 ->whereNotNull('intervention')
                 ->where('intervention', '!=', '')
-                ->whereHas('successor', fn ($q) => $q->where('employee_id', $selectedPlanEmployeeId))
+                ->whereHas('successor', fn ($q) => $q->where('employee_id', $selectedPlanEmployeeId)
+                    ->where('status', Successor::STATUS_APPROVED))
                 ->with(['competency', 'successor.criticalRole'])
                 ->latest()
                 ->paginate(20, ['*'], 'plan_interv_page')
@@ -120,7 +121,8 @@ class DevelopmentPlanController extends Controller
         $interventions = SuccessorCompetencyScore::query()
             ->whereNotNull('intervention')
             ->where('intervention', '!=', '')
-            ->whereHas('successor', fn ($q) => $q->where('employee_id', $employee->id))
+            ->whereHas('successor', fn ($q) => $q->where('employee_id', $employee->id)
+                ->where('status', Successor::STATUS_APPROVED))
             ->with(['competency', 'successor.criticalRole'])
             ->latest()
             ->get();
@@ -140,6 +142,9 @@ class DevelopmentPlanController extends Controller
 
     public function updateIntervention(Request $request, SuccessorCompetencyScore $score)
     {
+        $score->load('successor.employee');
+        abort_if($score->successor->employee->isDevelopmentPlanApproved(), 422, 'This development plan is approved. Ask the manager to reopen it before making changes.');
+
         $validated = $request->validate([
             'intervention' => 'nullable|string|max:255',
             'target_year' => 'nullable|integer|min:2000|max:2100',
@@ -153,17 +158,30 @@ class DevelopmentPlanController extends Controller
             ->with('success', 'Intervention updated.');
     }
 
-    public function updateNotes(Request $request, Employee $employee)
+    /**
+     * Admin can't approve their own development plan — they submit it to
+     * the employee's manager, who can tweak it further and approve, or
+     * reopen it later for admin to revise. Submitting always saves the
+     * notes and any other changes made in the same step.
+     */
+    public function submitForApproval(Request $request, Employee $employee)
     {
+        abort_if($employee->isDevelopmentPlanApproved(), 422, 'This development plan is already approved.');
+
         $validated = $request->validate([
             'development_plan_notes' => 'nullable|string|max:5000',
         ]);
 
-        $employee->update($validated);
+        $employee->update([
+            'development_plan_notes' => $validated['development_plan_notes'] ?? null,
+            'development_plan_status' => Employee::DEV_PLAN_STATUS_PENDING_APPROVAL,
+            'development_plan_submitted_by' => auth()->id(),
+            'development_plan_submitted_at' => now(),
+        ]);
 
         return redirect()
-            ->back()
-            ->with('success', 'Notes saved.');
+            ->route('admin.development-plans.index', ['plan_employee' => $employee->id])
+            ->with('success', 'Development plan submitted for manager approval.');
     }
 
     public function create()

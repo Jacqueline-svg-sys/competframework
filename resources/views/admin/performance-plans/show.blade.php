@@ -58,6 +58,15 @@
                 <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold {{ $statusColors[$plan->status] ?? 'bg-gray-100 text-gray-500' }}">
                     {{ \App\Models\PerformancePlan::STATUSES[$plan->status] ?? $plan->status }}
                 </span>
+                <form action="{{ route('admin.performance-plans.destroy', $plan) }}" method="POST"
+                      onsubmit="return confirm('Permanently delete this performance contract? This cannot be undone.')">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100">
+                        Delete
+                    </button>
+                </form>
             </section>
 
             @if ($plan->status === 'returned' && $plan->supervisor_comments)
@@ -162,7 +171,7 @@
                                     </td>
                                     <td class="align-top pr-3" style="width:45%">
                                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Target / Objective</label>
-                                        <textarea name="objective" rows="2" placeholder="e.g. Complete all recruitment requests by close of Q3"
+                                        <textarea name="objective" rows="2" placeholder="e.g. Complete all recruitment requests by close of Q3" required
                                                   class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white resize-none"></textarea>
                                     </td>
                                     <td class="align-top" style="width:25%">
@@ -210,7 +219,7 @@
                                     </template>
                                     <template x-if="editing">
                                         <td class="px-3 py-4 align-top">
-                                            <textarea name="objective" form="edit-target-{{ $target->id }}" rows="2"
+                                            <textarea name="objective" form="edit-target-{{ $target->id }}" rows="2" required
                                                       class="w-full px-2 py-1.5 text-sm rounded-lg border border-gray-200 bg-white resize-none">{{ $target->objective }}</textarea>
                                         </td>
                                     </template>
@@ -283,7 +292,7 @@
                                     </td>
                                     <td class="align-top pr-3" style="width:45%">
                                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Target / Objective</label>
-                                        <textarea name="development_activity" rows="2" placeholder="e.g. Complete Excel for HR training by Q3"
+                                        <textarea name="development_activity" rows="2" placeholder="e.g. Complete Excel for HR training by Q3" required
                                                   class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white resize-none"></textarea>
                                     </td>
                                     <td class="align-top" style="width:25%">
@@ -331,7 +340,7 @@
                                     </template>
                                     <template x-if="editing">
                                         <td class="px-3 py-4 align-top">
-                                            <textarea name="development_activity" form="edit-ld-{{ $ld->id }}" rows="2"
+                                            <textarea name="development_activity" form="edit-ld-{{ $ld->id }}" rows="2" required
                                                       class="w-full px-2 py-1.5 text-sm rounded-lg border border-gray-200 bg-white resize-none">{{ $ld->development_activity }}</textarea>
                                         </td>
                                     </template>

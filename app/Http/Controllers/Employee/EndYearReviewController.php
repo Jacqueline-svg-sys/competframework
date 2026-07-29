@@ -50,7 +50,7 @@ class EndYearReviewController extends Controller
         if (! $plan->isEndYearSelfReadyToSubmit()) {
             return redirect()
                 ->route('employee.performance.end-year')
-                ->with('error', 'Cannot submit: every Core Value, Target, and Learning & Development objective must have an achievement score before submission.');
+                ->with('error', 'Cannot submit: every Core Value, Target, and Learning & Development objective must have an achievement score and comment before submission.');
         }
 
         $plan->update(['end_year_self_submitted_at' => now()]);

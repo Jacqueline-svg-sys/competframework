@@ -55,6 +55,7 @@ class LnDInterventionsExport implements FromQuery, WithHeadings, WithMapping, Wi
         return [
             '#',
             'Employee',
+            'Employee ID',
             'Subsidiary',
             'Department',
             'Target Role',
@@ -74,6 +75,7 @@ class LnDInterventionsExport implements FromQuery, WithHeadings, WithMapping, Wi
         return [
             $index,
             $employee?->full_name ?? '—',
+            $employee?->employee_id ?? '—',
             $employee?->subsidiary?->name ?? '—',
             $employee?->department?->name ?? '—',
             $score->successor?->target_job_title ?? $score->successor?->criticalRole?->job_title ?? '—',
@@ -88,12 +90,13 @@ class LnDInterventionsExport implements FromQuery, WithHeadings, WithMapping, Wi
         return [
             'A' => 6,
             'B' => 26,
-            'C' => 20,
+            'C' => 16,
             'D' => 20,
-            'E' => 22,
-            'F' => 26,
-            'G' => 34,
-            'H' => 16,
+            'E' => 20,
+            'F' => 22,
+            'G' => 26,
+            'H' => 34,
+            'I' => 16,
         ];
     }
 
@@ -101,7 +104,7 @@ class LnDInterventionsExport implements FromQuery, WithHeadings, WithMapping, Wi
     {
         $lastRow = $sheet->getHighestRow();
 
-        $sheet->getStyle('A1:H1')->applyFromArray([
+        $sheet->getStyle('A1:I1')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => 'FFFFFF'],
@@ -120,7 +123,7 @@ class LnDInterventionsExport implements FromQuery, WithHeadings, WithMapping, Wi
 
         for ($row = 2; $row <= $lastRow; $row++) {
             $bg = $row % 2 === 0 ? 'FFFFFF' : 'FDF4F4';
-            $sheet->getStyle("A{$row}:H{$row}")->applyFromArray([
+            $sheet->getStyle("A{$row}:I{$row}")->applyFromArray([
                 'font' => ['name' => 'Arial', 'size' => 10],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
@@ -131,7 +134,7 @@ class LnDInterventionsExport implements FromQuery, WithHeadings, WithMapping, Wi
         }
 
         if ($lastRow >= 1) {
-            $sheet->getStyle("A1:H{$lastRow}")->applyFromArray([
+            $sheet->getStyle("A1:I{$lastRow}")->applyFromArray([
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -141,7 +144,7 @@ class LnDInterventionsExport implements FromQuery, WithHeadings, WithMapping, Wi
             ]);
         }
 
-        $sheet->setAutoFilter('A1:H1');
+        $sheet->setAutoFilter('A1:I1');
         $sheet->freezePane('A2');
         $sheet->getRowDimension(1)->setRowHeight(22);
 

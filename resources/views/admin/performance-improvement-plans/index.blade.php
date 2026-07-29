@@ -45,14 +45,16 @@
                         </select>
 
                         <select name="status" class="px-3 py-2 text-sm rounded-xl border border-gray-200 bg-white/70 text-gray-700 focus:outline-none focus:border-[#8B0000]/40">
-                            <option value="active" {{ request('status', 'active') === 'active' ? 'selected' : '' }}>Active</option>
+                            <option value="" {{ ! request()->filled('status') ? 'selected' : '' }}>Active + Pending Approval</option>
+                            <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
+                            <option value="pending_approval" {{ request('status') === 'pending_approval' ? 'selected' : '' }}>Pending Approval</option>
                             <option value="closed" {{ request('status') === 'closed' ? 'selected' : '' }}>Closed</option>
                         </select>
 
                         <button type="submit" class="px-4 py-2 bg-[#8B0000] text-white text-xs font-bold rounded-xl hover:bg-[#5C0000] transition-all shadow-sm whitespace-nowrap">
                             Filter
                         </button>
-                        @if (request()->anyFilled(['search', 'subsidiary_id']) || request('status') === 'closed')
+                        @if (request()->anyFilled(['search', 'subsidiary_id', 'status']))
                             <a href="{{ route('admin.performance-improvement-plans.index') }}" class="text-xs font-semibold text-gray-500 hover:text-gray-700">Clear</a>
                         @endif
                     </form>
@@ -65,7 +67,7 @@
                                 <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Employee</th>
                                 <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Org</th>
                                 <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Final Score</th>
-                                <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Flagged Items</th>
+                                <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Period</th>
                                 <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Status</th>
                                 <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-right">Action</th>
                             </tr>
@@ -84,17 +86,30 @@
                                         @endif
                                     </td>
                                     <td class="px-6 py-5 text-sm font-bold text-[#8B0000]">{{ number_format($plan->final_score, 1) }}%</td>
-                                    <td class="px-6 py-5 text-sm text-gray-600">{{ $plan->items->count() }} item(s)</td>
+                                    <td class="px-6 py-5 text-sm text-gray-600">{{ $plan->start_date?->format('d M Y') ?? '—' }} &ndash; {{ $plan->end_date?->format('d M Y') ?? '—' }}</td>
                                     <td class="px-6 py-5">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $plan->isActive() ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700' }}">
-                                            {{ $plan->isActive() ? 'Active' : 'Closed' }}
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold
+                                            {{ $plan->isActive() ? 'bg-amber-100 text-amber-700' : ($plan->isPendingApproval() ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700') }}">
+                                            {{ $plan->isActive() ? 'Active' : ($plan->isPendingApproval() ? 'Pending Approval' : 'Closed') }}
                                         </span>
+                                        @if ($plan->isClosed())
+                                            <p class="text-[11px] text-gray-400 mt-1">Approved by {{ $plan->approved_by_name ?? $plan->closedBy?->name ?? 'Unknown' }}</p>
+                                        @endif
                                     </td>
-                                    <td class="px-8 py-5 text-right">
+                                    <td class="px-8 py-5 text-right space-x-2 whitespace-nowrap">
                                         <a href="{{ route('admin.performance-improvement-plans.show', $plan) }}"
                                            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#8B0000] bg-[#8B0000]/5 border border-[#8B0000]/20 rounded-lg hover:bg-[#8B0000]/10">
                                             View
                                         </a>
+                                        <form action="{{ route('admin.performance-improvement-plans.destroy', $plan) }}" method="POST" class="inline"
+                                              onsubmit="return confirm('Permanently delete this Performance Improvement Plan? This cannot be undone.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100">
+                                                Delete
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             @empty

@@ -39,6 +39,7 @@ class SingleTrainingParticipantsSheet implements FromCollection, WithHeadings, W
         return [
             '#',
             'Employee Name',
+            'Employee ID',
             'Job Title',
             'Company',
             'Subsidiary',
@@ -57,6 +58,7 @@ class SingleTrainingParticipantsSheet implements FromCollection, WithHeadings, W
         return [
             $index,
             $participant->employee?->full_name ?? '—',
+            $participant->employee?->employee_id ?? '—',
             $participant->employee?->job_title  ?? '—',
             $participant->company?->name        ?? '—',
             $participant->subsidiary?->name     ?? '—',
@@ -72,13 +74,14 @@ class SingleTrainingParticipantsSheet implements FromCollection, WithHeadings, W
         return [
             'A' => 6,
             'B' => 30,
-            'C' => 28,
-            'D' => 25,
+            'C' => 16,
+            'D' => 28,
             'E' => 25,
             'F' => 25,
-            'G' => 20,
+            'G' => 25,
             'H' => 20,
-            'I' => 18,
+            'I' => 20,
+            'J' => 18,
         ];
     }
 
@@ -86,7 +89,7 @@ class SingleTrainingParticipantsSheet implements FromCollection, WithHeadings, W
     {
         $lastRow = $sheet->getHighestRow();
 
-        $sheet->getStyle('A1:I1')->applyFromArray([
+        $sheet->getStyle('A1:J1')->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'name' => 'Arial', 'size' => 10],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '8B0000']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
@@ -94,7 +97,7 @@ class SingleTrainingParticipantsSheet implements FromCollection, WithHeadings, W
 
         for ($row = 2; $row <= $lastRow; $row++) {
             $bg = $row % 2 === 0 ? 'FFFFFF' : 'FDF4F4';
-            $sheet->getStyle("A{$row}:I{$row}")->applyFromArray([
+            $sheet->getStyle("A{$row}:J{$row}")->applyFromArray([
                 'font' => ['name' => 'Arial', 'size' => 10],
                 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => $bg]],
                 'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
@@ -102,14 +105,14 @@ class SingleTrainingParticipantsSheet implements FromCollection, WithHeadings, W
         }
 
         if ($lastRow >= 1) {
-            $sheet->getStyle("A1:I{$lastRow}")->applyFromArray([
+            $sheet->getStyle("A1:J{$lastRow}")->applyFromArray([
                 'borders' => [
                     'allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'DDDDDD']],
                 ],
             ]);
         }
 
-        $sheet->setAutoFilter('A1:I1');
+        $sheet->setAutoFilter('A1:J1');
         $sheet->freezePane('A2');
         $sheet->getRowDimension(1)->setRowHeight(22);
 

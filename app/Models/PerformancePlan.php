@@ -231,16 +231,16 @@ class PerformancePlan extends Model
      */
     public function isMidYearSelfReadyToSubmit(): bool
     {
-        return $this->coreValues->every(fn ($row) => ! is_null($row->mid_year_self_score))
-            && $this->targets->every(fn ($row) => ! is_null($row->mid_year_self_score))
-            && $this->ldObjectives->every(fn ($row) => ! is_null($row->mid_year_self_score));
+        return $this->coreValues->every(fn ($row) => ! is_null($row->mid_year_self_score) && filled($row->mid_year_self_comment))
+            && $this->targets->every(fn ($row) => ! is_null($row->mid_year_self_score) && filled($row->mid_year_self_comment))
+            && $this->ldObjectives->every(fn ($row) => ! is_null($row->mid_year_self_score) && filled($row->mid_year_self_comment));
     }
 
     public function isMidYearSupervisorReadyToSubmit(): bool
     {
-        return $this->coreValues->every(fn ($row) => ! is_null($row->mid_year_supervisor_score))
-            && $this->targets->every(fn ($row) => ! is_null($row->mid_year_supervisor_score))
-            && $this->ldObjectives->every(fn ($row) => ! is_null($row->mid_year_supervisor_score));
+        return $this->coreValues->every(fn ($row) => ! is_null($row->mid_year_supervisor_score) && filled($row->mid_year_supervisor_comment))
+            && $this->targets->every(fn ($row) => ! is_null($row->mid_year_supervisor_score) && filled($row->mid_year_supervisor_comment))
+            && $this->ldObjectives->every(fn ($row) => ! is_null($row->mid_year_supervisor_score) && filled($row->mid_year_supervisor_comment));
     }
 
     public function midYearSelfOverallScore(): ?float
@@ -408,16 +408,16 @@ class PerformancePlan extends Model
      */
     public function isEndYearSelfReadyToSubmit(): bool
     {
-        return $this->coreValues->every(fn ($row) => ! is_null($row->end_year_self_score))
-            && $this->targets->every(fn ($row) => ! is_null($row->end_year_self_score))
-            && $this->ldObjectives->every(fn ($row) => ! is_null($row->end_year_self_score));
+        return $this->coreValues->every(fn ($row) => ! is_null($row->end_year_self_score) && filled($row->end_year_self_comment))
+            && $this->targets->every(fn ($row) => ! is_null($row->end_year_self_score) && filled($row->end_year_self_comment))
+            && $this->ldObjectives->every(fn ($row) => ! is_null($row->end_year_self_score) && filled($row->end_year_self_comment));
     }
 
     public function isEndYearSupervisorReadyToSubmit(): bool
     {
-        return $this->coreValues->every(fn ($row) => ! is_null($row->end_year_supervisor_score))
-            && $this->targets->every(fn ($row) => ! is_null($row->end_year_supervisor_score))
-            && $this->ldObjectives->every(fn ($row) => ! is_null($row->end_year_supervisor_score));
+        return $this->coreValues->every(fn ($row) => ! is_null($row->end_year_supervisor_score) && filled($row->end_year_supervisor_comment))
+            && $this->targets->every(fn ($row) => ! is_null($row->end_year_supervisor_score) && filled($row->end_year_supervisor_comment))
+            && $this->ldObjectives->every(fn ($row) => ! is_null($row->end_year_supervisor_score) && filled($row->end_year_supervisor_comment));
     }
 
     public function endYearSelfOverallScore(): ?float
@@ -588,6 +588,7 @@ class PerformancePlan extends Model
         if ($isNew) {
             $this->employee->user?->notify(new PerformanceImprovementPlanCreated($pip));
             $this->employee->manager?->notify(new PerformanceImprovementPlanCreated($pip));
+            User::notifyAdmins(new PerformanceImprovementPlanCreated($pip), auth()->id());
         }
     }
 }

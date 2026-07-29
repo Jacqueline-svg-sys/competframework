@@ -75,7 +75,7 @@
             <span class="font-semibold text-sm">Development Plans</span>
         </a>
 
-        <p class="px-4 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 mb-1.5 mt-4">Training and Report/Training Moduel</p>
+        <p class="px-4 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 mb-1.5 mt-4">Training and Report/Training Module</p>
 
         <a href="{{ route('manager.team-trainings.index') }}"
            class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all {{ request()->routeIs('manager.team-trainings.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/5' }}">
@@ -91,6 +91,24 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
             <span class="font-semibold text-sm">Team Reports</span>
+        </a>
+
+         <p class="px-4 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 mb-1.5 mt-4">Succession Planning</p>
+
+        <a href="{{ route('manager.successors.index') }}"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all {{ request()->routeIs('manager.successors.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/5' }}">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span class="font-semibold text-sm">Succession Pipeline</span>
+        </a>
+
+        <a href="{{ route('manager.succession-development-plan.index') }}"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all {{ request()->routeIs('manager.succession-development-plan.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/5' }}">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.347.347A3.5 3.5 0 0114.5 20h-5a3.5 3.5 0 01-2.474-1.026l-.347-.347z"/>
+            </svg>
+            <span class="font-semibold text-sm">Succession Development Plan</span>
         </a>
 
         <p class="px-4 text-[10px] font-black uppercase tracking-[0.2em] text-white/30 mb-1.5 mt-4">Performance Management</p>
@@ -125,6 +143,14 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
             </svg>
             <span class="font-semibold text-sm">Improvement Plans</span>
+        </a>
+
+        <a href="{{ route('manager.probations.index') }}"
+           class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all {{ request()->routeIs('manager.probations.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/5' }}">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span class="font-semibold text-sm">Probation</span>
         </a>
 
         @if(Auth::user()->is_manager)

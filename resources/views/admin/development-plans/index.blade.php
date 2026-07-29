@@ -185,6 +185,25 @@
                             </div>
                         </div>
 
+                        {{-- Development plan approval status --}}
+                        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-3">
+                            <div>
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
+                                    {{ $selectedPlanEmployee->isDevelopmentPlanActive() ? 'bg-amber-100 text-amber-700' : ($selectedPlanEmployee->isDevelopmentPlanPendingApproval() ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700') }}">
+                                    {{ $selectedPlanEmployee->isDevelopmentPlanActive() ? 'Active' : ($selectedPlanEmployee->isDevelopmentPlanPendingApproval() ? 'Pending Approval' : 'Approved') }}
+                                </span>
+                                @if ($selectedPlanEmployee->isDevelopmentPlanPendingApproval())
+                                    <span class="text-xs text-gray-500 ml-2">
+                                        Submitted by {{ $selectedPlanEmployee->developmentPlanSubmittedBy?->name ?? 'Unknown' }} on {{ $selectedPlanEmployee->development_plan_submitted_at?->format('d M Y') }}
+                                    </span>
+                                @elseif ($selectedPlanEmployee->isDevelopmentPlanApproved())
+                                    <span class="text-xs text-gray-500 ml-2">
+                                        Approved by {{ $selectedPlanEmployee->developmentPlanApprovedBy?->name ?? 'Unknown' }} on {{ $selectedPlanEmployee->development_plan_approved_at?->format('d M Y') }}
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
                         {{-- 9-Box Position / Talent Classification (read-only) --}}
                         @php
                             $planIdentification = $selectedPlanEmployee?->successorIdentification;
@@ -289,40 +308,45 @@
                                                         </a>
                                                     </td>
                                                     <td class="px-4 py-3 text-gray-700 text-xs font-semibold">{{ $intervention->competency?->sub_competency ?? '—' }}</td>
-                                                    <td class="px-4 py-3">
-                                                        <form id="intervention-form-{{ $intervention->id }}"
-                                                              action="{{ route('admin.development-plans.interventions.update', $intervention) }}"
-                                                              method="POST">
-                                                            @csrf
-                                                            @method('PUT')
-                                                        </form>
-                                                        <input type="text" name="intervention" form="intervention-form-{{ $intervention->id }}"
-                                                               value="{{ $intervention->intervention }}"
-                                                               class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all"/>
-                                                    </td>
-                                                    <td class="px-4 py-3">
-                                                        <div class="flex items-center gap-1.5 justify-center">
-                                                            <select name="target_month" form="intervention-form-{{ $intervention->id }}"
-                                                                    class="w-28 px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all appearance-none">
-                                                                <option value="">Month</option>
-                                                                @foreach(\App\Models\SuccessorCompetencyScore::MONTHS as $num => $name)
-                                                                    <option value="{{ $num }}" {{ $intervention->target_month === $num ? 'selected' : '' }}>{{ $name }}</option>
-                                                                @endforeach
-                                                            </select>
-                                                            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4"
-                                                                   name="target_year" form="intervention-form-{{ $intervention->id }}"
-                                                                   value="{{ $intervention->target_year }}"
-                                                                   placeholder="e.g. 2026"
-                                                                   class="w-20 px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 text-center focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all"/>
-                                                            <button type="submit" form="intervention-form-{{ $intervention->id }}"
-                                                                    title="Save"
-                                                                    class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#8B0000]/10 hover:bg-[#8B0000]/20 text-[#8B0000] transition-all">
-                                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                                                </svg>
-                                                            </button>
-                                                        </div>
-                                                    </td>
+                                                    @if (! $selectedPlanEmployee->isDevelopmentPlanApproved())
+                                                        <td class="px-4 py-3">
+                                                            <form id="intervention-form-{{ $intervention->id }}"
+                                                                  action="{{ route('admin.development-plans.interventions.update', $intervention) }}"
+                                                                  method="POST">
+                                                                @csrf
+                                                                @method('PUT')
+                                                            </form>
+                                                            <input type="text" name="intervention" form="intervention-form-{{ $intervention->id }}"
+                                                                   value="{{ $intervention->intervention }}"
+                                                                   class="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all"/>
+                                                        </td>
+                                                        <td class="px-4 py-3">
+                                                            <div class="flex items-center gap-1.5 justify-center">
+                                                                <select name="target_month" form="intervention-form-{{ $intervention->id }}"
+                                                                        class="w-28 px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all appearance-none">
+                                                                    <option value="">Month</option>
+                                                                    @foreach(\App\Models\SuccessorCompetencyScore::MONTHS as $num => $name)
+                                                                        <option value="{{ $num }}" {{ $intervention->target_month === $num ? 'selected' : '' }}>{{ $name }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                                                                       name="target_year" form="intervention-form-{{ $intervention->id }}"
+                                                                       value="{{ $intervention->target_year }}"
+                                                                       placeholder="e.g. 2026"
+                                                                       class="w-20 px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 text-center focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all"/>
+                                                                <button type="submit" form="intervention-form-{{ $intervention->id }}"
+                                                                        title="Save"
+                                                                        class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#8B0000]/10 hover:bg-[#8B0000]/20 text-[#8B0000] transition-all">
+                                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                                                    </svg>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                    @else
+                                                        <td class="px-4 py-3 text-gray-600 text-xs">{{ $intervention->intervention ?: '—' }}</td>
+                                                        <td class="px-4 py-3 text-center text-gray-500 text-xs">{{ $intervention->target_date_label ?? '—' }}</td>
+                                                    @endif
                                                 </tr>
                                             @empty
                                                 <tr>
@@ -345,18 +369,21 @@
                         {{-- Additional Notes (general, per employee) --}}
                         <div class="rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-white p-6">
                             <p class="text-xs font-black uppercase tracking-widest text-gray-400 mb-3">Additional Notes</p>
-                            <form action="{{ route('admin.development-plans.notes.update', $selectedPlanEmployee) }}" method="POST" class="space-y-3">
-                                @csrf
-                                @method('PUT')
-                                <textarea name="development_plan_notes" rows="4"
-                                          placeholder="Any additional context for this employee's development plan…"
-                                          class="w-full px-4 py-3 text-sm rounded-xl border border-gray-200 bg-white/70 focus:outline-none focus:border-[#8B0000]/40 text-gray-700 placeholder-gray-400 resize-none">{{ old('development_plan_notes', $selectedPlanEmployee->development_plan_notes) }}</textarea>
-                                <button type="submit"
-                                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold hover:opacity-90 transition"
-                                        style="background:#8B0000;">
-                                    Save Notes
-                                </button>
-                            </form>
+                            @if (! $selectedPlanEmployee->isDevelopmentPlanApproved())
+                                <form action="{{ route('admin.development-plans.employees.submit-for-approval', $selectedPlanEmployee) }}" method="POST" class="space-y-3">
+                                    @csrf
+                                    <textarea name="development_plan_notes" rows="4"
+                                              placeholder="Any additional context for this employee's development plan…"
+                                              class="w-full px-4 py-3 text-sm rounded-xl border border-gray-200 bg-white/70 focus:outline-none focus:border-[#8B0000]/40 text-gray-700 placeholder-gray-400 resize-none">{{ old('development_plan_notes', $selectedPlanEmployee->development_plan_notes) }}</textarea>
+                                    <button type="submit" onclick="return confirm('Submit this development plan to the manager for approval? Any changes made above will be saved automatically.')"
+                                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white text-sm font-semibold hover:opacity-90 transition"
+                                            style="background:#8B0000;">
+                                        Submit for Approval
+                                    </button>
+                                </form>
+                            @else
+                                <p class="text-sm text-gray-700 leading-relaxed">{{ $selectedPlanEmployee->development_plan_notes ?: 'No notes recorded.' }}</p>
+                            @endif
                         </div>
 
                     @endif

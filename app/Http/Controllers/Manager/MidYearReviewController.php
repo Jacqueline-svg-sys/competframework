@@ -44,7 +44,7 @@ class MidYearReviewController extends Controller
         if (! $plan->isMidYearSupervisorReadyToSubmit()) {
             return redirect()
                 ->route('manager.performance.plans.mid-year', $plan)
-                ->with('error', 'Cannot submit: every Core Value, Target, and Learning & Development objective must have a supervisor score before submission.');
+                ->with('error', 'Cannot submit: every Core Value, Target, and Learning & Development objective must have a supervisor score and comment before submission.');
         }
 
         $plan->update(['mid_year_supervisor_submitted_at' => now()]);

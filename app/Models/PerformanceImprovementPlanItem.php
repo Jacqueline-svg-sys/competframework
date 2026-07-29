@@ -19,6 +19,11 @@ class PerformanceImprovementPlanItem extends Model
         'ld' => 'Learning & Development',
     ];
 
+    const ASSESSMENTS = [
+        'met' => 'Met',
+        'not_met' => 'Not Met',
+    ];
+
     protected $fillable = [
         'pip_id',
         'section',
@@ -26,11 +31,16 @@ class PerformanceImprovementPlanItem extends Model
         'detail',
         'weight',
         'score',
+        'assessment',
+        'assessment_comment',
+        'assessed_by',
+        'assessed_at',
     ];
 
     protected $casts = [
         'weight' => 'integer',
         'score' => 'float',
+        'assessed_at' => 'datetime',
     ];
 
     public function plan(): BelongsTo
@@ -38,8 +48,18 @@ class PerformanceImprovementPlanItem extends Model
         return $this->belongsTo(PerformanceImprovementPlan::class, 'pip_id');
     }
 
+    public function assessedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assessed_by');
+    }
+
     public function sectionLabel(): string
     {
         return self::SECTIONS[$this->section] ?? $this->section;
+    }
+
+    public function assessmentLabel(): ?string
+    {
+        return self::ASSESSMENTS[$this->assessment] ?? null;
     }
 }

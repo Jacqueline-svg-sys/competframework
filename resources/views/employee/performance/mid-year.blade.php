@@ -76,7 +76,7 @@
                     </div>
                 @endif
 
-                @include('employee.performance.partials.plan-attachments', ['plan' => $plan])
+                @include('employee.performance.partials.plan-attachments', ['plan' => $plan, 'readOnly' => ! $editable])
 
                 <form id="mid-year-form" method="POST" class="space-y-8">
                     @csrf

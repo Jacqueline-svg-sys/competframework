@@ -22,7 +22,7 @@ class CoreValueTemplateController extends Controller
         $validated = $request->validate([
             'values' => 'required|array|min:1',
             'values.*.core_value' => 'required|string|max:255',
-            'values.*.target' => 'nullable|string',
+            'values.*.target' => 'required|string',
             'values.*.weight' => 'required|integer|min:0|max:2',
         ]);
 

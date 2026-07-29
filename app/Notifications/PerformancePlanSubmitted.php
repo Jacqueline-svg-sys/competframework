@@ -25,7 +25,8 @@ class PerformancePlanSubmitted extends Notification
             'title' => 'Performance Plan Submitted',
             'message' => "{$employee->full_name} has submitted their performance plan for your review.",
             'employee_id' => $employee->id,
-            'url' => route('manager.performance.plans.review', $this->plan),
+            'action_url' => route('manager.performance.plans.review', $this->plan),
+            'action_text' => 'Review Plan',
         ];
     }
 }

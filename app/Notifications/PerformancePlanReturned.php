@@ -23,7 +23,8 @@ class PerformancePlanReturned extends Notification
             'title' => 'Performance Plan Returned',
             'message' => 'Your supervisor has returned your performance plan for amendment: ' . $this->plan->supervisor_comments,
             'plan_id' => $this->plan->id,
-            'url' => route('employee.performance.plan'),
+            'action_url' => route('employee.performance.plan'),
+            'action_text' => 'View Performance Plan',
         ];
     }
 }

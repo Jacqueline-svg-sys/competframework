@@ -88,25 +88,6 @@ class DevelopmentPlanController extends Controller
         );
     }
 
-    public function updateTargetDate(Request $request, CompetencyAssessment $assessment)
-    {
-        $this->authorizeEmployee($assessment->employee);
-
-        $validated = $request->validate([
-            'target_year' => 'nullable|integer|min:2000|max:2100',
-            'target_month' => 'nullable|integer|min:1|max:12',
-        ]);
-
-        $assessment->update([
-            'target_year' => $validated['target_year'] ?? null,
-            'target_month' => $validated['target_month'] ?? null,
-        ]);
-
-        return redirect()
-            ->back()
-            ->with('success', 'Target date updated.');
-    }
-
     // ── Shared helpers (mirrors AssessmentController; kept local to avoid a
     // premature shared trait for two small methods) ─────────────────────
     private function getManagerEmployees(): \Illuminate\Database\Eloquent\Collection
@@ -124,20 +105,5 @@ class DevelopmentPlanController extends Controller
         }
 
         return $employees;
-    }
-
-    private function authorizeEmployee(Employee $employee): void
-    {
-        $user = Auth::user();
-
-        $authorizedByUserId = $employee->manager_id === $user->id;
-        $managerEmployee = Employee::where('user_id', $user->id)->first();
-        $authorizedByEmployeeId = $managerEmployee && $employee->manager_id === $managerEmployee->id;
-
-        abort_if(
-            ! $authorizedByUserId && ! $authorizedByEmployeeId,
-            403,
-            'This employee is not under your supervision.'
-        );
     }
 }

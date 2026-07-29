@@ -30,7 +30,7 @@
                             <tr class="bg-gray-50/50">
                                 <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Employee</th>
                                 <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Final Score</th>
-                                <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Flagged Items</th>
+                                <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Period</th>
                                 <th class="px-6 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Status</th>
                                 <th class="px-8 py-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest text-right">Action</th>
                             </tr>
@@ -43,10 +43,11 @@
                                         <p class="text-xs text-gray-400">{{ $plan->employee->job_title }}</p>
                                     </td>
                                     <td class="px-6 py-5 text-sm font-bold text-[#8B0000]">{{ number_format($plan->final_score, 1) }}%</td>
-                                    <td class="px-6 py-5 text-sm text-gray-600">{{ $plan->items->count() }} item(s)</td>
+                                    <td class="px-6 py-5 text-sm text-gray-600">{{ $plan->start_date?->format('d M Y') ?? '—' }} &ndash; {{ $plan->end_date?->format('d M Y') ?? '—' }}</td>
                                     <td class="px-6 py-5">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $plan->isActive() ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700' }}">
-                                            {{ $plan->isActive() ? 'Active' : 'Closed' }}
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold
+                                            {{ $plan->isActive() ? 'bg-amber-100 text-amber-700' : ($plan->isPendingApproval() ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700') }}">
+                                            {{ $plan->isActive() ? 'Active' : ($plan->isPendingApproval() ? 'Pending Approval' : 'Closed') }}
                                         </span>
                                     </td>
                                     <td class="px-8 py-5 text-right">

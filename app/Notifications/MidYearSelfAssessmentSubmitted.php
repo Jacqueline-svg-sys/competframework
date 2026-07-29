@@ -25,7 +25,8 @@ class MidYearSelfAssessmentSubmitted extends Notification
             'title' => 'Mid-Year Self-Assessment Submitted',
             'message' => "{$employee->full_name} has submitted their Mid-Year self-assessment for your review.",
             'employee_id' => $employee->id,
-            'url' => route('manager.performance.plans.mid-year', $this->plan),
+            'action_url' => route('manager.performance.plans.mid-year', $this->plan),
+            'action_text' => 'Review Submission',
         ];
     }
 }

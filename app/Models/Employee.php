@@ -12,6 +12,12 @@ class Employee extends Model
 {
     use HasFactory;
 
+    const DEV_PLAN_STATUS_ACTIVE = 'active';
+
+    const DEV_PLAN_STATUS_PENDING_APPROVAL = 'pending_approval';
+
+    const DEV_PLAN_STATUS_APPROVED = 'approved';
+
     /**
      * Atomic user categories — these are the actual values stored in the DB.
      * Virtual/composite options (All Users, All Udemy Users, etc.) are
@@ -49,6 +55,11 @@ class Employee extends Model
         'job_grade',
         'notes',
         'development_plan_notes',
+        'development_plan_status',
+        'development_plan_submitted_by',
+        'development_plan_submitted_at',
+        'development_plan_approved_by',
+        'development_plan_approved_at',
         'subsidiary_id',
         'company_id',
         'department_id',
@@ -60,6 +71,8 @@ class Employee extends Model
     protected $casts = [
         'date_of_birth' => 'date',
         'hire_date'     => 'date',
+        'development_plan_submitted_at' => 'datetime',
+        'development_plan_approved_at' => 'datetime',
     ];
 
     // =========================================================================
@@ -96,6 +109,16 @@ class Employee extends Model
         return $this->hasMany(PerformanceImprovementPlan::class)->latest();
     }
 
+    public function probations(): HasMany
+    {
+        return $this->hasMany(Probation::class)->latest();
+    }
+
+    public function latestProbation(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Probation::class)->latestOfMany();
+    }
+
     public function successorIdentification(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(SuccessorIdentification::class);
@@ -114,6 +137,16 @@ class Employee extends Model
     public function performancePlans(): HasMany
     {
         return $this->hasMany(PerformancePlan::class);
+    }
+
+    public function developmentPlanSubmittedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'development_plan_submitted_by');
+    }
+
+    public function developmentPlanApprovedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'development_plan_approved_by');
     }
 
     // =========================================================================
@@ -145,6 +178,21 @@ class Employee extends Model
         return $this->employment_status === 'active';
     }
 
+    public function isDevelopmentPlanActive(): bool
+    {
+        return $this->development_plan_status === self::DEV_PLAN_STATUS_ACTIVE;
+    }
+
+    public function isDevelopmentPlanPendingApproval(): bool
+    {
+        return $this->development_plan_status === self::DEV_PLAN_STATUS_PENDING_APPROVAL;
+    }
+
+    public function isDevelopmentPlanApproved(): bool
+    {
+        return $this->development_plan_status === self::DEV_PLAN_STATUS_APPROVED;
+    }
+
     /**
      * Full years between hire date and today. Null if no hire date is set.
      */
@@ -172,4 +220,9 @@ class Employee extends Model
 {
     return $this->hasMany(Employee::class, 'manager_id');
 }
+
+    public function managerChanges(): HasMany
+    {
+        return $this->hasMany(EmployeeManagerChange::class)->latest();
+    }
 }

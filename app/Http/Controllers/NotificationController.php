@@ -3,26 +3,19 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Notifications\DatabaseNotification;
 
 class NotificationController extends Controller
 {
     /**
-     * Full notifications page — marks all as read on open.
-     * Admins see all notifications across all users.
+     * Full notifications page — every role, including admin, sees only
+     * their own notifications. Marks them all as read on open.
      */
     public function index(Request $request)
     {
         $user = $request->user();
 
-        if ($user->role === 'admin') {
-            $notifications = DatabaseNotification::latest()->paginate(20);
-            // Mark only the admin's own unread notifications as read
-            $user->unreadNotifications->markAsRead();
-        } else {
-            $notifications = $user->notifications()->latest()->paginate(20);
-            $user->unreadNotifications->markAsRead();
-        }
+        $notifications = $user->notifications()->latest()->paginate(20);
+        $user->unreadNotifications->markAsRead();
 
         return view('notifications.index', compact('notifications'));
     }
@@ -39,17 +32,11 @@ class NotificationController extends Controller
 
     /**
      * Mark a single notification as read and redirect to its action URL.
-     * Admins can mark any notification; others can only mark their own.
+     * Only the notification's own recipient can mark it read.
      */
     public function markRead(Request $request, string $id)
     {
-        $user = $request->user();
-
-        if ($user->role === 'admin') {
-            $notification = DatabaseNotification::findOrFail($id);
-        } else {
-            $notification = $user->notifications()->findOrFail($id);
-        }
+        $notification = $request->user()->notifications()->findOrFail($id);
 
         $notification->markAsRead();
 

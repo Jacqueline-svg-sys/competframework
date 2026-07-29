@@ -22,7 +22,8 @@ class ManagerAssessmentCompleted extends Notification
         return [
             'title'   => 'Manager Assessment Completed',
             'message' => "Your manager has completed your competency assessment. You can now view your results.",
-            'url'     => route('employee.assessments.results'),
+            'action_url'  => route('employee.assessments.results'),
+            'action_text' => 'View Results',
         ];
     }
 }

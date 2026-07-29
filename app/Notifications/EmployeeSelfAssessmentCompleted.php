@@ -23,7 +23,8 @@ class EmployeeSelfAssessmentCompleted extends Notification
             'title'       => 'Self-Assessment Completed',
             'message'     => "{$this->employee->full_name} has completed their self-assessment and is ready for your review.",
             'employee_id' => $this->employee->id,
-            'url'         => route('manager.assessments.edit', $this->employee),
+            'action_url'  => route('manager.assessments.edit', $this->employee),
+            'action_text' => 'Review Assessment',
         ];
     }
 }

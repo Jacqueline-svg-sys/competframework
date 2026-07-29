@@ -140,6 +140,15 @@
                                                 Export
                                             </a>
                                         @endif
+                                        <form action="{{ route('admin.performance-plans.destroy', $plan) }}" method="POST" class="inline"
+                                              onsubmit="return confirm('Permanently delete this performance contract? This cannot be undone.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100">
+                                                Delete
+                                            </button>
+                                        </form>
                                     </td>
                                 </tr>
                             @empty

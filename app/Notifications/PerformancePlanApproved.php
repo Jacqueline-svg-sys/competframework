@@ -23,7 +23,8 @@ class PerformancePlanApproved extends Notification
             'title' => 'Performance Plan Approved',
             'message' => 'Your performance plan has been approved.',
             'plan_id' => $this->plan->id,
-            'url' => route('employee.performance.plan'),
+            'action_url' => route('employee.performance.plan'),
+            'action_text' => 'View Performance Plan',
         ];
     }
 }

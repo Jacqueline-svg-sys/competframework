@@ -23,7 +23,8 @@ class MidYearSupervisorAssessmentCompleted extends Notification
             'title' => 'Mid-Year Review Completed',
             'message' => 'Your supervisor has completed your Mid-Year review. It is now pending calibration.',
             'plan_id' => $this->plan->id,
-            'url' => route('employee.performance.mid-year'),
+            'action_url' => route('employee.performance.mid-year'),
+            'action_text' => 'View Mid-Year Review',
         ];
     }
 }

@@ -7,6 +7,8 @@ use App\Models\CriticalRole;
 use App\Models\Employee;
 use App\Models\Successor;
 use App\Models\SuccessorIdentification;
+use App\Models\User;
+use App\Notifications\SuccessorIdentificationFinalized;
 use Illuminate\Http\Request;
 
 class SuccessorIdentificationController extends Controller
@@ -132,6 +134,12 @@ class SuccessorIdentificationController extends Controller
 
         $message = 'Successor identification finalized.';
         $pipelineMessage = $this->syncToPipeline($identification);
+        $addedToPipeline = Successor::where('employee_id', $identification->employee_id)->exists();
+
+        User::notifyAdmins(
+            new SuccessorIdentificationFinalized($identification, addedToPipeline: $addedToPipeline),
+            auth()->id()
+        );
 
         return $pipelineMessage ? "{$message} {$pipelineMessage}" : $message;
     }

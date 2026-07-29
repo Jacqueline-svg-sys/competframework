@@ -16,6 +16,7 @@ class PlanAttachmentController extends Controller
     {
         $employee = $this->employeeOrFail();
         abort_if($plan->employee_id !== $employee->id, 403);
+        abort_unless($this->attachmentsEditable($plan, $employee), 403, 'This section has been submitted and can no longer be edited.');
 
         $validated = $request->validate([
             'file' => 'required|file|max:10240|mimes:pdf,doc,docx,xls,xlsx,png,jpg,jpeg',
@@ -40,7 +41,9 @@ class PlanAttachmentController extends Controller
     public function destroy(PerformancePlanAttachment $attachment)
     {
         $employee = $this->employeeOrFail();
-        abort_if($attachment->plan->employee_id !== $employee->id, 403);
+        $plan = $attachment->plan;
+        abort_if($plan->employee_id !== $employee->id, 403);
+        abort_unless($this->attachmentsEditable($plan, $employee), 403, 'This section has been submitted and can no longer be edited.');
 
         Storage::disk('local')->delete($attachment->path);
         $attachment->delete();
@@ -55,5 +58,18 @@ class PlanAttachmentController extends Controller
         abort_if(! $employee, 403, 'No employee profile linked to your account.');
 
         return $employee;
+    }
+
+    /**
+     * Attachments are supporting evidence for whichever self-assessment stage
+     * is currently in progress (Target Setting, Mid-Year, or End-Year) — once
+     * that stage is submitted, its evidence is locked along with the rest of
+     * the submitted data (unless HR reopens the phase).
+     */
+    protected function attachmentsEditable(PerformancePlan $plan, Employee $employee): bool
+    {
+        return $plan->isEditableByEmployee()
+            || $plan->isMidYearSelfEditable($employee)
+            || $plan->isEndYearSelfEditable($employee);
     }
 }

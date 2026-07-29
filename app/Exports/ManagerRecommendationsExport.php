@@ -58,6 +58,7 @@ class ManagerRecommendationsExport implements FromQuery, WithHeadings, WithMappi
         return [
             '#',
             'Employee',
+            'Employee ID',
             'Subsidiary',
             'Department',
             'Competency',
@@ -74,6 +75,7 @@ class ManagerRecommendationsExport implements FromQuery, WithHeadings, WithMappi
         return [
             $index,
             $assessment->employee?->full_name ?? '—',
+            $assessment->employee?->employee_id ?? '—',
             $assessment->employee?->subsidiary?->name ?? '—',
             $assessment->employee?->department?->name ?? '—',
             $assessment->competency?->sub_competency ?? '—',
@@ -87,11 +89,12 @@ class ManagerRecommendationsExport implements FromQuery, WithHeadings, WithMappi
         return [
             'A' => 6,
             'B' => 26,
-            'C' => 20,
+            'C' => 16,
             'D' => 20,
-            'E' => 26,
-            'F' => 34,
-            'G' => 16,
+            'E' => 20,
+            'F' => 26,
+            'G' => 34,
+            'H' => 16,
         ];
     }
 
@@ -99,7 +102,7 @@ class ManagerRecommendationsExport implements FromQuery, WithHeadings, WithMappi
     {
         $lastRow = $sheet->getHighestRow();
 
-        $sheet->getStyle('A1:G1')->applyFromArray([
+        $sheet->getStyle('A1:H1')->applyFromArray([
             'font' => [
                 'bold' => true,
                 'color' => ['rgb' => 'FFFFFF'],
@@ -118,7 +121,7 @@ class ManagerRecommendationsExport implements FromQuery, WithHeadings, WithMappi
 
         for ($row = 2; $row <= $lastRow; $row++) {
             $bg = $row % 2 === 0 ? 'FFFFFF' : 'FDF4F4';
-            $sheet->getStyle("A{$row}:G{$row}")->applyFromArray([
+            $sheet->getStyle("A{$row}:H{$row}")->applyFromArray([
                 'font' => ['name' => 'Arial', 'size' => 10],
                 'fill' => [
                     'fillType' => Fill::FILL_SOLID,
@@ -129,7 +132,7 @@ class ManagerRecommendationsExport implements FromQuery, WithHeadings, WithMappi
         }
 
         if ($lastRow >= 1) {
-            $sheet->getStyle("A1:G{$lastRow}")->applyFromArray([
+            $sheet->getStyle("A1:H{$lastRow}")->applyFromArray([
                 'borders' => [
                     'allBorders' => [
                         'borderStyle' => Border::BORDER_THIN,
@@ -139,7 +142,7 @@ class ManagerRecommendationsExport implements FromQuery, WithHeadings, WithMappi
             ]);
         }
 
-        $sheet->setAutoFilter('A1:G1');
+        $sheet->setAutoFilter('A1:H1');
         $sheet->freezePane('A2');
         $sheet->getRowDimension(1)->setRowHeight(22);
 

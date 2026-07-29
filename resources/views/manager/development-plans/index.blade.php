@@ -222,31 +222,8 @@
                                             <td class="px-4 py-3 text-gray-700 text-xs">
                                                 {{ $assessment->recommended_activity }}
                                             </td>
-                                            <td class="px-4 py-3">
-                                                <form action="{{ route('manager.development-plans.recommendations.update-target-date', $assessment) }}"
-                                                      method="POST" class="flex items-center gap-1.5 justify-center">
-                                                    @csrf
-                                                    @method('PUT')
-                                                    <select name="target_month"
-                                                            class="w-28 px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all appearance-none">
-                                                        <option value="">Month</option>
-                                                        @foreach(\App\Models\CompetencyAssessment::MONTHS as $num => $name)
-                                                            <option value="{{ $num }}" {{ $assessment->target_month === $num ? 'selected' : '' }}>{{ $name }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4"
-                                                           name="target_year"
-                                                           value="{{ $assessment->target_year }}"
-                                                           placeholder="e.g. 2026"
-                                                           class="w-20 px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-700 text-center focus:outline-none focus:ring-2 focus:ring-[#8B0000]/20 focus:border-[#8B0000] transition-all"/>
-                                                    <button type="submit"
-                                                            title="Save target date"
-                                                            class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#8B0000]/10 hover:bg-[#8B0000]/20 text-[#8B0000] transition-all">
-                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                                        </svg>
-                                                    </button>
-                                                </form>
+                                            <td class="px-4 py-3 text-center text-gray-500 text-xs">
+                                                {{ $assessment->target_date_label ?? '—' }}
                                             </td>
                                         </tr>
                                     @empty

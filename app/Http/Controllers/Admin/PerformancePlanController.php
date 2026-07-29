@@ -68,6 +68,39 @@ class PerformancePlanController extends Controller
         return view('admin.performance-plans.show', compact('plan'));
     }
 
+    /**
+     * Deletes the plan outright. This database runs on MyISAM, which never
+     * enforces the FK cascade declared in the migrations — so core values,
+     * targets (and their amendments), L&D objectives, and attachments are
+     * deleted by hand here rather than relying on it. Attachment files are
+     * removed from disk too. Any linked Performance Improvement Plan is
+     * kept — it has its own independent record and just loses the
+     * (informational-only) traceability link back to this one.
+     */
+    public function destroy(PerformancePlan $plan)
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($plan) {
+            foreach ($plan->attachments as $attachment) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete($attachment->path);
+            }
+            $plan->attachments()->delete();
+
+            foreach ($plan->targets as $target) {
+                $target->amendments()->delete();
+            }
+            $plan->targets()->delete();
+
+            $plan->coreValues()->delete();
+            $plan->ldObjectives()->delete();
+
+            $plan->delete();
+        });
+
+        return redirect()
+            ->route('admin.performance-plans.index')
+            ->with('success', 'Performance contract deleted.');
+    }
+
     // =========================================================================
     // Full performance record export — Target Setting through End-Year
     // Review, for one employee. Admin-only (HR/Admin reporting, not
@@ -269,7 +302,7 @@ class PerformancePlanController extends Controller
     {
         return $request->validate([
             'key_performance_area' => 'required|string|max:255',
-            'objective' => 'nullable|string',
+            'objective' => 'required|string',
             'weight' => 'required|integer|min:0|max:100',
         ]);
     }
@@ -278,7 +311,7 @@ class PerformancePlanController extends Controller
     {
         return $request->validate([
             'learning_need' => 'required|string|max:255',
-            'development_activity' => 'nullable|string',
+            'development_activity' => 'required|string',
             'weight' => 'required|integer|min:0|max:100',
         ]);
     }

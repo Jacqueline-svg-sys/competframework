@@ -102,7 +102,7 @@
                                     </td>
                                     <td class="align-top pr-3" style="width:45%">
                                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Target / Objective</label>
-                                        <textarea name="objective" rows="2" placeholder="e.g. Complete all recruitment requests by close of Q3"
+                                        <textarea name="objective" rows="2" placeholder="e.g. Complete all recruitment requests by close of Q3" required
                                                   class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white resize-none"></textarea>
                                     </td>
                                     <td class="align-top" style="width:25%">
@@ -156,7 +156,7 @@
                                             <div class="flex-1 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
                                                 <input type="text" name="key_performance_area" maxlength="255" value="{{ $target->key_performance_area }}" required
                                                        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white">
-                                                <textarea name="objective" rows="2"
+                                                <textarea name="objective" rows="2" required
                                                           class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white resize-none">{{ $target->objective }}</textarea>
                                                 <input type="number" name="weight" value="{{ $target->weight }}" min="0" max="100" required
                                                        class="w-20 px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white text-right">
@@ -206,7 +206,7 @@
                                     </td>
                                     <td class="align-top pr-3" style="width:45%">
                                         <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Development Activity</label>
-                                        <textarea name="development_activity" rows="2" placeholder="e.g. Complete Excel for HR training by Q3"
+                                        <textarea name="development_activity" rows="2" placeholder="e.g. Complete Excel for HR training by Q3" required
                                                   class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white resize-none"></textarea>
                                     </td>
                                     <td class="align-top" style="width:25%">
@@ -260,7 +260,7 @@
                                             <div class="flex-1 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3">
                                                 <input type="text" name="learning_need" maxlength="255" value="{{ $ld->learning_need }}" required
                                                        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white">
-                                                <textarea name="development_activity" rows="2"
+                                                <textarea name="development_activity" rows="2" required
                                                           class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white resize-none">{{ $ld->development_activity }}</textarea>
                                                 <input type="number" name="weight" value="{{ $ld->weight }}" min="0" max="100" required
                                                        class="w-20 px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white text-right">

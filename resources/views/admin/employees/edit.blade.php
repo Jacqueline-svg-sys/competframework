@@ -258,6 +258,29 @@
                                 </p>
                             </div>
                         @endif
+
+                        @if($employee->managerChanges->isNotEmpty())
+                            <div class="mt-4">
+                                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Reporting Line History</p>
+                                <div class="space-y-2">
+                                    @foreach($employee->managerChanges as $change)
+                                        <div class="flex items-center justify-between gap-3 px-3 py-2 bg-gray-50 rounded-xl border border-gray-100 text-[11px] text-gray-600">
+                                            <span>
+                                                {{ $change->previousManager?->name ?? 'No Manager' }}
+                                                <span class="text-gray-400">&rarr;</span>
+                                                {{ $change->newManager?->name ?? 'No Manager' }}
+                                            </span>
+                                            <span class="text-gray-400 whitespace-nowrap">
+                                                {{ $change->created_at->format('d M Y H:i') }}
+                                                @if($change->changedBy)
+                                                    by {{ $change->changedBy->name }}
+                                                @endif
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     </div>
 
                     <div>

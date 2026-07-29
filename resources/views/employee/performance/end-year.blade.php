@@ -82,7 +82,7 @@
                     </div>
                 @endif
 
-                @include('employee.performance.partials.plan-attachments', ['plan' => $plan])
+                @include('employee.performance.partials.plan-attachments', ['plan' => $plan, 'readOnly' => ! $editable])
 
                 <form id="end-year-form" method="POST" class="space-y-8">
                     @csrf

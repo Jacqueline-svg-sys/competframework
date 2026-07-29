@@ -8,6 +8,7 @@ use App\Models\Employee;
 use App\Models\PerformanceCycle;
 use App\Models\PerformancePlan;
 use App\Models\Subsidiary;
+use App\Models\User;
 use App\Notifications\EndYearCalibrationCompleted;
 use Illuminate\Http\Request;
 
@@ -86,6 +87,7 @@ class PerformanceEndYearCalibrationController extends Controller
 
         $plan->employee->user?->notify(new EndYearCalibrationCompleted($plan));
         $plan->employee->manager?->notify(new EndYearCalibrationCompleted($plan));
+        User::notifyAdmins(new EndYearCalibrationCompleted($plan), auth()->id());
 
         $plan->maybeGenerateImprovementPlan();
 

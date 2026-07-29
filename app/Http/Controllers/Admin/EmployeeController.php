@@ -87,6 +87,9 @@ class EmployeeController extends Controller
             'department.company.subsidiary',
             'user',
             'manager',
+            'managerChanges.previousManager',
+            'managerChanges.newManager',
+            'managerChanges.changedBy',
         ]);
 
         $subsidiaries = Subsidiary::orderBy('name')->get();
@@ -109,11 +112,22 @@ class EmployeeController extends Controller
         $department = Department::findOrFail($validated['department_id']);
 
         DB::transaction(function () use ($validated, $department, $employee) {
+            $previousManagerId = $employee->manager_id;
+            $newManagerId = $validated['manager_id'] ?? null;
+
             $employee->update(array_merge($validated, [
                 'company_id'    => $department->company_id,
                 'subsidiary_id' => $department->company?->subsidiary_id,
                 'user_category' => $validated['user_category'] ?? null,
             ]));
+
+            if ($newManagerId != $previousManagerId) {
+                $employee->managerChanges()->create([
+                    'previous_manager_id' => $previousManagerId,
+                    'new_manager_id' => $newManagerId,
+                    'changed_by' => auth()->id(),
+                ]);
+            }
         });
 
         return redirect()

@@ -32,11 +32,14 @@ use App\Http\Controllers\Admin\PerformanceCyclePhaseController;
 use App\Http\Controllers\Admin\PerformanceEndYearCalibrationController;
 use App\Http\Controllers\Admin\PerformanceImprovementPlanController as AdminPerformanceImprovementPlanController;
 use App\Http\Controllers\Admin\PerformancePlanController as AdminPerformancePlanController;
+use App\Http\Controllers\Admin\ProbationController as AdminProbationController;
 use App\Http\Controllers\Employee\EndYearReviewController as EmployeeEndYearReviewController;
 use App\Http\Controllers\Employee\PerformanceHistoryController as EmployeePerformanceHistoryController;
 use App\Http\Controllers\Employee\PerformanceImprovementPlanController as EmployeePerformanceImprovementPlanController;
+use App\Http\Controllers\Employee\ProbationController as EmployeeProbationController;
 use App\Http\Controllers\Manager\EndYearReviewController as ManagerEndYearReviewController;
 use App\Http\Controllers\Manager\PerformanceImprovementPlanController as ManagerPerformanceImprovementPlanController;
+use App\Http\Controllers\Manager\ProbationController as ManagerProbationController;
 use App\Http\Controllers\Admin\CoreValueTemplateController;
 use App\Http\Controllers\Employee\PerformancePlanController as EmployeePerformancePlanController;
 use App\Http\Controllers\Employee\PlanAttachmentController;
@@ -51,6 +54,10 @@ use App\Http\Controllers\Manager\CourseRecommendationController;
 use App\Http\Controllers\Manager\TeamTrainingController;
 use App\Http\Controllers\Manager\TrainingReportController as ManagerTrainingReportController;
 use App\Http\Controllers\Manager\DevelopmentPlanController as ManagerDevelopmentPlanController;
+use App\Http\Controllers\Manager\SuccessorController as ManagerSuccessorController;
+use App\Http\Controllers\Manager\SuccessionDevelopmentPlanController as ManagerSuccessionDevelopmentPlanController;
+use App\Http\Controllers\Employee\DevelopmentPlanController as EmployeeDevelopmentPlanController;
+use App\Http\Controllers\Employee\SuccessionDevelopmentPlanController as EmployeeSuccessionDevelopmentPlanController;
 
 use App\Http\Controllers\Employee\EmployeeDashboardController;
 use App\Http\Controllers\Employee\AssessmentController as EmployeeAssessmentController;
@@ -289,8 +296,8 @@ Route::post('trainings/{training}/send-reminder', [TrainingReminderController::c
             ->name('development-plans.employees.export.pdf');
         Route::put('development-plans/interventions/{score}', [DevelopmentPlanController::class, 'updateIntervention'])
             ->name('development-plans.interventions.update');
-        Route::put('development-plans/employees/{employee}/notes', [DevelopmentPlanController::class, 'updateNotes'])
-            ->name('development-plans.notes.update');
+        Route::post('development-plans/employees/{employee}/submit-for-approval', [DevelopmentPlanController::class, 'submitForApproval'])
+            ->name('development-plans.employees.submit-for-approval');
 
         Route::resource('development-plans', DevelopmentPlanController::class)->except(['show']);
 
@@ -299,6 +306,8 @@ Route::post('trainings/{training}/send-reminder', [TrainingReminderController::c
             ->name('performance-plans.index');
         Route::get('performance-plans/{plan}', [AdminPerformancePlanController::class, 'show'])
             ->name('performance-plans.show');
+        Route::delete('performance-plans/{plan}', [AdminPerformancePlanController::class, 'destroy'])
+            ->name('performance-plans.destroy');
         Route::post('performance-plans/{plan}/targets', [AdminPerformancePlanController::class, 'storeTarget'])
             ->name('performance-plans.targets.store');
         Route::put('performance-plans/{plan}/targets/{target}', [AdminPerformancePlanController::class, 'updateTarget'])
@@ -322,8 +331,22 @@ Route::post('trainings/{training}/send-reminder', [TrainingReminderController::c
         Route::prefix('performance-improvement-plans')->name('performance-improvement-plans.')->group(function () {
             Route::get('/', [AdminPerformanceImprovementPlanController::class, 'index'])->name('index');
             Route::get('{performance_improvement_plan}', [AdminPerformanceImprovementPlanController::class, 'show'])->name('show');
-            Route::post('{performance_improvement_plan}/notes', [AdminPerformanceImprovementPlanController::class, 'storeNote'])->name('notes.store');
+            Route::put('{performance_improvement_plan}/dates', [AdminPerformanceImprovementPlanController::class, 'updateDates'])->name('dates.update');
             Route::post('{performance_improvement_plan}/close', [AdminPerformanceImprovementPlanController::class, 'close'])->name('close');
+            Route::post('{performance_improvement_plan}/reopen', [AdminPerformanceImprovementPlanController::class, 'reopen'])->name('reopen');
+            Route::delete('{performance_improvement_plan}', [AdminPerformanceImprovementPlanController::class, 'destroy'])->name('destroy');
+        });
+
+        // ── Probation ────────────────────────────────────────────────
+        Route::prefix('probations')->name('probations.')->group(function () {
+            Route::get('/', [AdminProbationController::class, 'index'])->name('index');
+            Route::get('create', [AdminProbationController::class, 'create'])->name('create');
+            Route::post('/', [AdminProbationController::class, 'store'])->name('store');
+            Route::get('{probation}', [AdminProbationController::class, 'show'])->name('show');
+            Route::post('{probation}/finalize', [AdminProbationController::class, 'finalize'])->name('finalize');
+            Route::get('{probation}/export.xlsx', [AdminProbationController::class, 'exportExcel'])->name('export.excel');
+            Route::get('{probation}/export.pdf', [AdminProbationController::class, 'exportPdf'])->name('export.pdf');
+            Route::delete('{probation}', [AdminProbationController::class, 'destroy'])->name('destroy');
         });
 
         Route::resource('performance-cycles', PerformanceCycleController::class)->except(['show']);
@@ -407,8 +430,29 @@ Route::middleware(['auth', 'role:manager'])
             ->name('development-plans.index');
         Route::get('development-plans/export', [ManagerDevelopmentPlanController::class, 'exportExcel'])
             ->name('development-plans.export');
-        Route::put('development-plans/recommendations/{assessment}/target-date', [ManagerDevelopmentPlanController::class, 'updateTargetDate'])
-            ->name('development-plans.recommendations.update-target-date');
+
+        // ── Succession Planning, team-scoped ──────────────
+        Route::get('successors', [ManagerSuccessorController::class, 'index'])
+            ->name('successors.index');
+        Route::get('successors/{successor}', [ManagerSuccessorController::class, 'show'])
+            ->name('successors.show');
+        Route::post('successors/{successor}/assess', [ManagerSuccessorController::class, 'storeAssessment'])
+            ->name('successors.assess.store');
+        Route::post('successors/{successor}/reopen', [ManagerSuccessorController::class, 'reopen'])
+            ->name('successors.reopen');
+
+        Route::get('succession-development-plan', [ManagerSuccessionDevelopmentPlanController::class, 'index'])
+            ->name('succession-development-plan.index');
+        Route::get('succession-development-plan/employees/{employee}/export/excel', [ManagerSuccessionDevelopmentPlanController::class, 'exportEmployeeExcel'])
+            ->name('succession-development-plan.employees.export.excel');
+        Route::get('succession-development-plan/employees/{employee}/export/pdf', [ManagerSuccessionDevelopmentPlanController::class, 'exportEmployeePdf'])
+            ->name('succession-development-plan.employees.export.pdf');
+        Route::put('succession-development-plan/interventions/{score}', [ManagerSuccessionDevelopmentPlanController::class, 'updateIntervention'])
+            ->name('succession-development-plan.interventions.update');
+        Route::post('succession-development-plan/employees/{employee}/approve', [ManagerSuccessionDevelopmentPlanController::class, 'approve'])
+            ->name('succession-development-plan.employees.approve');
+        Route::post('succession-development-plan/employees/{employee}/reopen', [ManagerSuccessionDevelopmentPlanController::class, 'reopen'])
+            ->name('succession-development-plan.employees.reopen');
 
         Route::get('/my-team/trainings', [TeamTrainingController::class, 'index'])
             ->name('team-trainings.index');
@@ -449,8 +493,16 @@ Route::middleware(['auth', 'role:manager'])
         Route::prefix('performance-improvement-plans')->name('performance-improvement-plans.')->group(function () {
             Route::get('/', [ManagerPerformanceImprovementPlanController::class, 'index'])->name('index');
             Route::get('{performance_improvement_plan}', [ManagerPerformanceImprovementPlanController::class, 'show'])->name('show');
-            Route::post('{performance_improvement_plan}/notes', [ManagerPerformanceImprovementPlanController::class, 'storeNote'])->name('notes.store');
-            Route::post('{performance_improvement_plan}/close', [ManagerPerformanceImprovementPlanController::class, 'close'])->name('close');
+            Route::post('{performance_improvement_plan}/submit-for-approval', [ManagerPerformanceImprovementPlanController::class, 'submitForApproval'])->name('submit-for-approval');
+        });
+
+        // ── Probation — own team only ────────────────────────────────
+        Route::prefix('probations')->name('probations.')->group(function () {
+            Route::get('/', [ManagerProbationController::class, 'index'])->name('index');
+            Route::get('{probation}', [ManagerProbationController::class, 'show'])->name('show');
+            Route::post('{probation}/submit-evaluation', [ManagerProbationController::class, 'submitEvaluation'])->name('submit-evaluation');
+            Route::get('{probation}/export.xlsx', [ManagerProbationController::class, 'exportExcel'])->name('export.excel');
+            Route::get('{probation}/export.pdf', [ManagerProbationController::class, 'exportPdf'])->name('export.pdf');
         });
     });
 
@@ -519,8 +571,22 @@ Route::prefix('performance')->name('performance.')->group(function () {
 Route::prefix('performance-improvement-plans')->name('performance-improvement-plans.')->group(function () {
     Route::get('/', [EmployeePerformanceImprovementPlanController::class, 'index'])->name('index');
     Route::get('{performance_improvement_plan}', [EmployeePerformanceImprovementPlanController::class, 'show'])->name('show');
-    Route::post('{performance_improvement_plan}/notes', [EmployeePerformanceImprovementPlanController::class, 'storeNote'])->name('notes.store');
 });
+
+// ── Probation — own record only, view only ──
+Route::prefix('probations')->name('probations.')->group(function () {
+    Route::get('/', [EmployeeProbationController::class, 'index'])->name('index');
+    Route::get('{probation}', [EmployeeProbationController::class, 'show'])->name('show');
+    Route::post('{probation}/submit-feedback', [EmployeeProbationController::class, 'submitFeedback'])->name('submit-feedback');
+});
+
+// ── Development Plan — own record only, view only ──
+Route::get('development-plan', [EmployeeDevelopmentPlanController::class, 'show'])->name('development-plan.show');
+
+// ── Succession Development Plan — own record only, view only ──
+Route::get('succession-development-plan', [EmployeeSuccessionDevelopmentPlanController::class, 'show'])->name('succession-development-plan.show');
+Route::get('succession-development-plan/export/excel', [EmployeeSuccessionDevelopmentPlanController::class, 'exportExcel'])->name('succession-development-plan.export.excel');
+Route::get('succession-development-plan/export/pdf', [EmployeeSuccessionDevelopmentPlanController::class, 'exportPdf'])->name('succession-development-plan.export.pdf');
     });
 
     Route::get('/employee/reports/{trainingReport}/fill-test', function (\App\Models\TrainingReport $trainingReport) {

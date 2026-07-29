@@ -26,7 +26,7 @@
                    'admin.successor-identification.*',
                    'admin.successors.*','admin.development-plans.*'
                ) ? 'succession' :
-               (request()->routeIs('admin.performance-cycles.*','admin.performance-plans.*','admin.performance-core-values.*') ? 'pms' :
+               (request()->routeIs('admin.performance-cycles.*','admin.performance-plans.*','admin.performance-core-values.*','admin.performance-improvement-plans.*','admin.probations.*') ? 'pms' :
                (request()->routeIs('admin.users.*') ? 'system' : 'competency'))))))
            }}'
        }">
@@ -377,7 +377,7 @@
         <div>
             <button @click="openSection = openSection === 'pms' ? '' : 'pms'"
                     class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-200
-                           {{ request()->routeIs('admin.performance-cycles.*','admin.performance-plans.*','admin.performance-core-values.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/5' }}">
+                           {{ request()->routeIs('admin.performance-cycles.*','admin.performance-plans.*','admin.performance-core-values.*','admin.performance-improvement-plans.*','admin.probations.*') ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/5' }}">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                 </svg>
@@ -415,7 +415,6 @@
                     <span class="font-medium text-sm">Core Values Template</span>
                 </a>
 
-                
                 <a href="{{ route('admin.performance-plans.index') }}"
                    class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200
                           {{ request()->routeIs('admin.performance-plans.*') ? 'bg-white/10 text-white' : 'text-white/50 hover:text-white hover:bg-white/5' }}">
@@ -431,7 +430,16 @@
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"></path>
                     </svg>
-                    <span class="font-medium text-sm">Performance Improvement Plans</span>
+                    <span class="font-medium text-sm">Improvement Plans</span>
+                </a>
+
+                <a href="{{ route('admin.probations.index') }}"
+                   class="flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200
+                          {{ request()->routeIs('admin.probations.*') ? 'bg-white/10 text-white' : 'text-white/50 hover:text-white hover:bg-white/5' }}">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="font-medium text-sm">Probation</span>
                 </a>
 
             </div>

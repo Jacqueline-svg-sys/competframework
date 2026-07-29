@@ -82,7 +82,7 @@ class SuccessorController extends Controller
 
     public function show(Successor $successor)
     {
-        $successor->load(['criticalRole', 'employee', 'competencyScores']);
+        $successor->load(['criticalRole', 'employee', 'competencyScores', 'submittedForApprovalBy', 'approvedBy']);
         $assessment = $successor->readinessAssessment();
 
         return view('admin.successors.show', compact('successor', 'assessment'));
@@ -90,6 +90,12 @@ class SuccessorController extends Controller
 
     public function assess(Successor $successor)
     {
+        if ($successor->isApproved()) {
+            return redirect()
+                ->route('admin.successors.show', $successor)
+                ->with('error', 'This record is approved. Reopen it before making changes.');
+        }
+
         if (! $successor->target_job_grade) {
             return redirect()
                 ->route('admin.successors.edit', $successor)
@@ -169,6 +175,8 @@ EOT;
 
     public function storeAssessment(Request $request, Successor $successor)
     {
+        abort_if($successor->isApproved(), 422, 'This record is approved. Reopen it before making changes.');
+
         $competencyIds = $successor->requiredCompetencies()->pluck('competency_id');
 
         $rules = [
@@ -208,14 +216,20 @@ EOT;
         $successor->unsetRelation('competencyScores');
         $computedReadiness = $successor->readinessAssessment()['suggestedReadiness'];
 
+        // Admin can't approve their own assessment — saving always submits it to
+        // the employee's manager in the same step. Only the manager can approve,
+        // or reopen it later for admin to revise.
         $successor->update([
             'readiness' => $computedReadiness,
             'notes' => $validated['notes'] ?? null,
+            'status' => Successor::STATUS_PENDING_APPROVAL,
+            'submitted_for_approval_by' => auth()->id(),
+            'submitted_for_approval_at' => now(),
         ]);
 
         return redirect()
             ->route('admin.successors.show', $successor)
-            ->with('success', 'Readiness assessment saved.');
+            ->with('success', 'Readiness assessment saved and submitted for manager approval.');
     }
 
     public function destroy(Successor $successor)

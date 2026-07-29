@@ -56,8 +56,30 @@
             Competency Assessment
         </a>
 
+         <a href="{{ route('employee.development-plan.show') }}"
+           style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; margin-bottom:2px; text-decoration:none; font-size:14px; font-weight:500;
+                  color:{{ request()->routeIs('employee.development-plan.*') ? '#fff' : 'rgba(255,255,255,0.65)' }};
+                  background:{{ request()->routeIs('employee.development-plan.*') ? 'rgba(255,255,255,0.15)' : 'transparent' }};">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.347.347A3.5 3.5 0 0114.5 20h-5a3.5 3.5 0 01-2.474-1.026l-.347-.347z"/>
+            </svg>
+            My Development Plan
+        </a>
+
+
         {{-- Training Model--}}
         <p style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.4); padding:16px 12px 6px; margin:0;">Training Module</p>
+
+          <a href="{{ route('employee.trainings') }}"
+           style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; margin-bottom:2px; text-decoration:none; font-size:14px; font-weight:500;
+                  color:{{ request()->routeIs('employee.trainings') ? '#fff' : 'rgba(255,255,255,0.65)' }};
+                  background:{{ request()->routeIs('employee.trainings') ? 'rgba(255,255,255,0.15)' : 'transparent' }};">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+            My Trainings
+        </a>
+
 
         <a href="{{ route('employee.reports') }}"
            style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; margin-bottom:2px; text-decoration:none; font-size:14px; font-weight:500;
@@ -68,19 +90,21 @@
             </svg>
             My Reports/Evaluations
         </a>
+        
+        <p style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.4); padding:16px 12px 6px; margin:0;">Succession Development Plan Module</p>
 
-
-        <a href="{{ route('employee.trainings') }}"
+        <a href="{{ route('employee.succession-development-plan.show') }}"
            style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; margin-bottom:2px; text-decoration:none; font-size:14px; font-weight:500;
-                  color:{{ request()->routeIs('employee.trainings') ? '#fff' : 'rgba(255,255,255,0.65)' }};
-                  background:{{ request()->routeIs('employee.trainings') ? 'rgba(255,255,255,0.15)' : 'transparent' }};">
+                  color:{{ request()->routeIs('employee.succession-development-plan.*') ? '#fff' : 'rgba(255,255,255,0.65)' }};
+                  background:{{ request()->routeIs('employee.succession-development-plan.*') ? 'rgba(255,255,255,0.15)' : 'transparent' }};">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
             </svg>
-            My Trainings
+            My Succession Development Plan
         </a>
 
-        <p style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.4); padding:16px 12px 6px; margin:0;">Performance Management</p>
+        <p style="font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.4); padding:16px 12px 6px; margin:0;">PMS Module</p>
 
 
         <a href="{{ route('employee.performance.history') }}"
@@ -132,6 +156,17 @@
             </svg>
             Improvement Plan
         </a>
+
+        <a href="{{ route('employee.probations.index') }}"
+           style="display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:8px; margin-bottom:2px; text-decoration:none; font-size:14px; font-weight:500;
+                  color:{{ request()->routeIs('employee.probations.*') ? '#fff' : 'rgba(255,255,255,0.65)' }};
+                  background:{{ request()->routeIs('employee.probations.*') ? 'rgba(255,255,255,0.15)' : 'transparent' }};">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Probation
+        </a>
+
 
         {{-- Switch to Manager View — only visible to managers who switched into employee view --}}
         @if(Auth::user()->is_manager)

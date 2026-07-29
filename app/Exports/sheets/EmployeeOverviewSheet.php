@@ -31,6 +31,7 @@ class EmployeeOverviewSheet implements FromArray, WithHeadings, WithTitle, WithS
 
         return [
             ['Employee', $this->employee->full_name],
+            ['Employee ID', $this->employee->employee_id ?? '—'],
             ['Job Title', $this->employee->job_title ?? '—'],
             ['Subsidiary', $this->employee->subsidiary?->name ?? '—'],
             ['Department', $this->employee->department?->name ?? '—'],

@@ -16,26 +16,51 @@
 
             <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight">{{ $successor->employee?->full_name ?? 'Successor' }}</h1>
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight">{{ $successor->employee?->full_name ?? 'Successor' }}</h1>
+                        <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold
+                            {{ $successor->isActive() ? 'bg-amber-100 text-amber-700' : ($successor->isPendingApproval() ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700') }}">
+                            {{ $successor->isActive() ? 'Active' : ($successor->isPendingApproval() ? 'Pending Approval' : 'Approved') }}
+                        </span>
+                    </div>
                     <p class="text-gray-500 mt-1 text-sm font-medium">Readiness assessment for {{ $successor->criticalRole?->job_title ?? 'critical role' }}</p>
+                    @if($successor->isPendingApproval())
+                        <p class="text-xs text-blue-700 mt-1">Submitted by {{ $successor->submittedForApprovalBy?->name ?? 'Unknown' }} on {{ $successor->submitted_for_approval_at?->format('d M Y') }}</p>
+                    @elseif($successor->isApproved())
+                        <p class="text-xs text-gray-500 mt-1">Approved by {{ $successor->approvedBy?->name ?? 'Unknown' }} on {{ $successor->approved_at?->format('d M Y') }}</p>
+                    @endif
                 </div>
                 <div class="flex items-center gap-3">
-                    @if($successor->target_job_grade)
-                        <a href="{{ route('admin.successors.assess', $successor) }}"
-                           class="inline-flex items-center gap-2 bg-[#8B0000] text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-[#8B0000]/20 hover:bg-[#5C0000] transition-all active:scale-95">
-                            {{ $assessment['rows']->isNotEmpty() && $assessment['rows']->contains(fn($r) => $r->assessment_score !== null) ? 'Re-assess' : 'Assess' }} Competencies
+                    @if(! $successor->isApproved())
+                        @if($successor->target_job_grade)
+                            <a href="{{ route('admin.successors.assess', $successor) }}"
+                               class="inline-flex items-center gap-2 bg-[#8B0000] text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-[#8B0000]/20 hover:bg-[#5C0000] transition-all active:scale-95">
+                                {{ $assessment['rows']->isNotEmpty() && $assessment['rows']->contains(fn($r) => $r->assessment_score !== null) ? 'Re-assess' : 'Assess' }} Competencies
+                            </a>
+                        @endif
+                        <a href="{{ route('admin.successors.edit', $successor) }}"
+                           class="px-4 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm">
+                            Edit
                         </a>
                     @endif
-                    <a href="{{ route('admin.successors.edit', $successor) }}"
-                       class="px-4 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm">
-                        Edit
-                    </a>
                     <a href="{{ route('admin.successors.index') }}"
                        class="px-4 py-2.5 bg-white border border-gray-200 text-gray-600 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm">
                         Back to Successors
                     </a>
                 </div>
             </section>
+
+            @if (session('success'))
+                <div class="glass-panel border-l-4 border-green-500 px-6 py-4 rounded-2xl">
+                    <p class="text-sm font-medium text-green-800">{{ session('success') }}</p>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="glass-panel border-l-4 border-red-500 px-6 py-4 rounded-2xl">
+                    <p class="text-sm font-medium text-red-800">{{ session('error') }}</p>
+                </div>
+            @endif
 
             {{-- Summary cards --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">

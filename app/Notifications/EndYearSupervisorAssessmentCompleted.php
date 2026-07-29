@@ -23,7 +23,8 @@ class EndYearSupervisorAssessmentCompleted extends Notification
             'title' => 'End-Year Review Completed',
             'message' => 'Your supervisor has completed your End-Year review. It is now pending calibration.',
             'plan_id' => $this->plan->id,
-            'url' => route('employee.performance.end-year'),
+            'action_url' => route('employee.performance.end-year'),
+            'action_text' => 'View End-Year Review',
         ];
     }
 }

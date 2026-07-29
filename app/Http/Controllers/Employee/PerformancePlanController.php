@@ -262,7 +262,7 @@ class PerformancePlanController extends Controller
     {
         return $request->validate([
             'key_performance_area' => 'required|string|max:255',
-            'objective' => 'nullable|string',
+            'objective' => 'required|string',
             'weight' => 'required|integer|min:0|max:100',
         ]);
     }
@@ -308,7 +308,7 @@ class PerformancePlanController extends Controller
     {
         return $request->validate([
             'learning_need' => 'required|string|max:255',
-            'development_activity' => 'nullable|string',
+            'development_activity' => 'required|string',
             'weight' => 'required|integer|min:0|max:100',
         ]);
     }
